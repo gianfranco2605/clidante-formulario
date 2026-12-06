@@ -110,7 +110,18 @@
 		});
 	}
 
-	document.addEventListener('DOMContentLoaded', function () {
-		document.querySelectorAll('.clsv').forEach(init);
-	});
+	// Con le ottimizzazioni JS di LiteSpeed (rinvio o caricamento ritardato)
+	// lo script può arrivare a pagina già pronta: in quel caso si parte subito.
+	function start() {
+		document.querySelectorAll('.clsv').forEach(function (root) {
+			if (root.dataset.clsvReady) { return; }
+			root.dataset.clsvReady = '1';
+			init(root);
+		});
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', start);
+	} else {
+		start();
+	}
 })();
