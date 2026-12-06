@@ -64,3 +64,33 @@ add_filter(
 	10,
 	3
 );
+
+/**
+ * WooCommerce manda alla pagina "Il mio account" chi non può modificare articoli
+ * e gli nasconde la barra di amministrazione: l'insegnante deve invece entrare
+ * nei questionari. Gli altri utenti (es. clienti del negozio) restano esclusi.
+ */
+function clsv_allow_teacher_admin( $block ) {
+	if ( $block && current_user_can( 'edit_clsv_surveys' ) ) {
+		return false;
+	}
+	return $block;
+}
+add_filter( 'woocommerce_prevent_admin_access', 'clsv_allow_teacher_admin' );
+add_filter( 'woocommerce_disable_admin_bar', 'clsv_allow_teacher_admin' );
+
+/**
+ * Bacheca in italiano per i nuovi insegnanti, se la lingua del profilo è
+ * "predefinita del sito" (sul sito della scuola la lingua predefinita è l'inglese).
+ * Una lingua scelta esplicitamente nel profilo non viene toccata.
+ */
+add_action(
+	'set_user_role',
+	function ( $user_id, $role ) {
+		if ( 'clsv_teacher' === $role && '' === (string) get_user_meta( $user_id, 'locale', true ) && in_array( 'it_IT', get_available_languages(), true ) ) {
+			update_user_meta( $user_id, 'locale', 'it_IT' );
+		}
+	},
+	10,
+	2
+);

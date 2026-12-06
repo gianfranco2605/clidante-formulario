@@ -272,6 +272,24 @@ add_filter(
 add_filter(
 	'wpseo_exclude_from_sitemap_by_post_ids',
 	function ( $ids ) {
-		return $ids; // il CPT è privato: non entra comunque nella sitemap
+		// La pagina del questionario è noindex: fuori anche dalla sitemap di Yoast,
+		// altrimenti Search Console segnala "URL inviato con tag noindex".
+		// (Il tipo di contenuto dei questionari è privato e non entra comunque nella sitemap.)
+		$page_id = (int) get_option( 'clsv_page_id' );
+		if ( $page_id ) {
+			$ids   = (array) $ids;
+			$ids[] = $page_id;
+			// Con WPML la pagina può avere traduzioni: escludo anche quelle.
+			$langs = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
+			if ( is_array( $langs ) ) {
+				foreach ( array_keys( $langs ) as $code ) {
+					$tr = (int) apply_filters( 'wpml_object_id', $page_id, 'page', false, $code );
+					if ( $tr ) {
+						$ids[] = $tr;
+					}
+				}
+			}
+		}
+		return array_values( array_unique( array_map( 'intval', (array) $ids ) ) );
 	}
 );

@@ -11,14 +11,15 @@ L'insegnante crea e modifica i questionari dalla bacheca, gli studenti li compil
 - **Link per gli studenti**: ogni questionario ha il suo link, senza dover creare pagine.
 - **Statistiche**: media e distribuzione per domanda, percentuali, commenti, filtri per periodo e lingua, stampa.
 - **Export CSV** pronto per Excel (UTF-8, separatore `;`, protezione dalle formule).
-- **Ruolo "Insegnante questionari"**: gestisce solo i questionari, non il resto del sito.
+- **Ruolo "Insegnante questionari"**: gestisce solo i questionari, non il resto del sito. Entra in bacheca anche con WooCommerce attivo (che normalmente la blocca a chi non scrive articoli) e, per i nuovi utenti, la bacheca è in italiano.
+- **Si adatta al tema**: i controlli del modulo non prendono gli stili globali di tema ed Elementor; colori modificabili con le variabili CSS `--clsv-accent` e `--clsv-selected`.
 - **Anti-spam**: honeypot, limite di invii (60 all'ora per rete e browser, modificabile con il filtro `clsv_rate_limit`) e Cloudflare Turnstile. Se Contact Form 7 ha già le chiavi Turnstile, il plugin le riusa; altrimenti si inseriscono in **Questionari → Impostazioni**.
-- **Privacy**: risposte anonime, nessun IP salvato (nemmeno verso Cloudflare), pagina non indicizzata e fuori dalla cache. Con Turnstile attivo il browser dello studente contatta Cloudflare, da indicare nella privacy policy del sito.
+- **Privacy**: risposte anonime, nessun IP salvato (nemmeno verso Cloudflare), pagina non indicizzata, fuori dalla sitemap di Yoast e fuori dalla cache. Con Turnstile attivo il browser dello studente contatta Cloudflare, da indicare nella privacy policy del sito.
 - **Modello Md-10.1** già pronto (34 campi), vedi `docs/questionario-md-10-1.md`.
 
 ## Installazione
 1. Copia la cartella `clidante-surveys/` in `wp-content/plugins/` e attiva il plugin.
-2. Crea una pagina con lo shortcode `[clidante_survey]`: diventa la pagina dei link per gli studenti.
+2. Crea una pagina con lo shortcode `[clidante_survey]` (va bene anche una pagina Elementor con il widget «Shortcode»): diventa la pagina dei link per gli studenti.
 3. In **Questionari** usa **Crea dal modello Md-10.1** oppure **Nuovo questionario**, poi pubblica e copia il link.
 
 Per mostrare un questionario preciso in una pagina: `[clidante_survey id="123"]`.
@@ -30,8 +31,10 @@ Spiega come creare un questionario, tradurlo, dare il link agli studenti, legger
 ## Requisiti
 WordPress 6.0+, PHP 8.0+ (testato su PHP 8.2 e WordPress 6.9).
 
+Provato anche su una copia completa del sito della scuola, con PHP 8.2 e MySQL 8.0: WordPress 6.9.4, WPML 4.8 (4 lingue, con String Translation e WooCommerce Multilingual), Elementor 4.0 + Elementor Pro 3.35 e altri componenti aggiuntivi di Elementor, WooCommerce 10.7, Contact Form 7 6.1.5, Yoast SEO 27.4, ACF Pro 6.8.
+
 ## Sviluppo
 Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
 
 ## Stato
-Versione 0.4.0, in sviluppo. Da fare: revisione dei testi FR/DE, prova sulla copia completa del sito (WPML, Elementor).
+Versione 0.4.1, in sviluppo. Da fare: revisione dei testi FR/DE; prova con LiteSpeed Cache, Complianz e Solid Security attivi (spenti nella copia usata per i test).
