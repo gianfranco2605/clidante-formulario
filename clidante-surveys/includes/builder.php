@@ -158,6 +158,7 @@ add_action(
 					'yesno'       => __( 'Sì / No', 'clidante-surveys' ),
 					'choice'      => __( 'Scelta singola', 'clidante-surveys' ),
 					'multichoice' => __( 'Scelta multipla', 'clidante-surveys' ),
+					'shorttext'   => __( 'Testo breve (una riga)', 'clidante-surveys' ),
 					'text'        => __( 'Testo libero', 'clidante-surveys' ),
 				),
 			)

@@ -20,14 +20,17 @@ add_action(
 
 /**
  * Limite di frequenza: solo un hash (mai l'IP in chiaro) con scadenza di 1 ora.
- * Soglia alta perché in una classe gli studenti condividono la stessa rete.
+ * Soglia alta perché in una classe gli studenti condividono la stessa rete
+ * e molti telefoni (es. iPhone aggiornati) hanno lo stesso identico user-agent.
+ * La protezione principale contro lo spam è Turnstile.
  */
 function clsv_rate_limited() {
-	$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
-	$ua   = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
-	$key  = 'clsv_rl_' . substr( hash_hmac( 'sha256', $ip . '|' . $ua, wp_salt( 'auth' ) ), 0, 32 );
-	$hits = (int) get_transient( $key );
-	if ( $hits >= 20 ) {
+	$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+	$ua    = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+	$key   = 'clsv_rl_' . substr( hash_hmac( 'sha256', $ip . '|' . $ua, wp_salt( 'auth' ) ), 0, 32 );
+	$hits  = (int) get_transient( $key );
+	$limit = (int) apply_filters( 'clsv_rate_limit', 60 );
+	if ( $limit > 0 && $hits >= $limit ) {
 		return true;
 	}
 	set_transient( $key, $hits + 1, HOUR_IN_SECONDS );
@@ -102,11 +105,13 @@ function clsv_rest_submit( WP_REST_Request $request ) {
 					$txt = implode( ',', $list );
 				}
 				break;
+			case 'shorttext':
 			case 'text':
 				if ( is_string( $raw ) ) {
-					$t = trim( sanitize_textarea_field( wp_unslash( $raw ) ) );
+					$max = 'shorttext' === $q['type'] ? 200 : 2000;
+					$t   = trim( 'shorttext' === $q['type'] ? sanitize_text_field( wp_unslash( $raw ) ) : sanitize_textarea_field( wp_unslash( $raw ) ) );
 					if ( '' !== $t ) {
-						$txt = function_exists( 'mb_substr' ) ? mb_substr( $t, 0, 2000 ) : substr( $t, 0, 2000 );
+						$txt = function_exists( 'mb_substr' ) ? mb_substr( $t, 0, $max ) : substr( $t, 0, $max );
 					}
 				}
 				break;

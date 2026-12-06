@@ -55,8 +55,8 @@
 				if (type === 'multichoice') {
 					value = Array.prototype.map.call(q.querySelectorAll('input:checked'), function (i) { return i.value; });
 					if (!value.length) { value = null; }
-				} else if (type === 'text') {
-					value = q.querySelector('textarea').value.trim() || null;
+				} else if (type === 'text' || type === 'shorttext') {
+					value = q.querySelector('textarea, input.clsv-input').value.trim() || null;
 				} else {
 					var c = q.querySelector('input:checked');
 					value = c ? c.value : null;

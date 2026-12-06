@@ -167,7 +167,7 @@ function clsv_shortcode( $atts ) {
 						?>
 						<h3 class="clsv-section">
 							<?php foreach ( $langs as $code => $name ) : ?>
-								<span class="clsv-t" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( clsv_label( $section, $code ) ); ?></span>
+								<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( clsv_label( $section, $code ) ); ?></span>
 							<?php endforeach; ?>
 						</h3>
 						<?php
@@ -177,7 +177,7 @@ function clsv_shortcode( $atts ) {
 				<fieldset class="clsv-q" data-key="<?php echo esc_attr( $q['key'] ); ?>" data-type="<?php echo esc_attr( $q['type'] ); ?>" data-required="<?php echo $q['required'] ? '1' : '0'; ?>">
 					<legend>
 						<?php foreach ( $langs as $code => $name ) : ?>
-							<span class="clsv-t" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $n . '. ' . clsv_label( $q['labels'], $code ) ); ?><?php echo $q['required'] ? ' *' : ''; ?></span>
+							<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $n . '. ' . clsv_label( $q['labels'], $code ) ); ?><?php echo $q['required'] ? ' *' : ''; ?></span>
 						<?php endforeach; ?>
 					</legend>
 
@@ -186,7 +186,7 @@ function clsv_shortcode( $atts ) {
 							<?php foreach ( $scale as $val => $labels ) : ?>
 								<label><input type="radio" name="<?php echo esc_attr( $q['key'] ); ?>" value="<?php echo (int) $val; ?>"><span class="clsv-box"><b><?php echo (int) $val; ?></b>
 									<?php foreach ( $langs as $code => $name ) : ?>
-										<small class="clsv-t" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $labels[ $code ] ); ?></small>
+										<small class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $labels[ $code ] ); ?></small>
 									<?php endforeach; ?>
 								</span></label>
 							<?php endforeach; ?>
@@ -196,7 +196,7 @@ function clsv_shortcode( $atts ) {
 							<?php foreach ( $yn as $val => $labels ) : ?>
 								<label><input type="radio" name="<?php echo esc_attr( $q['key'] ); ?>" value="<?php echo esc_attr( $val ); ?>"><span class="clsv-box">
 									<?php foreach ( $langs as $code => $name ) : ?>
-										<span class="clsv-t" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $labels[ $code ] ); ?></span>
+										<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $labels[ $code ] ); ?></span>
 									<?php endforeach; ?>
 								</span></label>
 							<?php endforeach; ?>
@@ -207,11 +207,13 @@ function clsv_shortcode( $atts ) {
 							<?php foreach ( $q['options'] as $opt ) : ?>
 								<label><input type="<?php echo esc_attr( $input ); ?>" name="<?php echo esc_attr( $q['key'] ); ?>" value="<?php echo esc_attr( $opt['value'] ); ?>"><span class="clsv-box">
 									<?php foreach ( $langs as $code => $name ) : ?>
-										<span class="clsv-t" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( clsv_label( $opt['labels'], $code ) ); ?></span>
+										<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( clsv_label( $opt['labels'], $code ) ); ?></span>
 									<?php endforeach; ?>
 								</span></label>
 							<?php endforeach; ?>
 						</div>
+					<?php elseif ( 'shorttext' === $q['type'] ) : ?>
+						<input type="text" class="clsv-input" name="<?php echo esc_attr( $q['key'] ); ?>" maxlength="200">
 					<?php else : ?>
 						<textarea name="<?php echo esc_attr( $q['key'] ); ?>" rows="3" maxlength="2000"></textarea>
 					<?php endif; ?>

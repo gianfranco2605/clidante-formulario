@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida per l'insegnante – Questionari di qualità CLIDA</title>
+<style>
+	:root { --blu: #1f3a5f; --blu-chiaro: #eef3f9; --grigio: #5b6675; --bordo: #d9dfe8; }
+	* { box-sizing: border-box; }
+	body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #1d232b; line-height: 1.55; font-size: 15px; margin: 0; background: #fff; }
+	main { max-width: 820px; margin: 0 auto; padding: 40px 28px 60px; }
+	h1 { font-size: 30px; line-height: 1.2; color: var(--blu); margin: 0 0 8px; }
+	h2 { font-size: 22px; color: var(--blu); margin: 44px 0 12px; padding-top: 6px; border-top: 3px solid var(--blu); }
+	h3 { font-size: 17px; margin: 24px 0 8px; }
+	p, li { margin: 0 0 10px; }
+	ul, ol { padding-left: 22px; margin: 0 0 12px; }
+	a { color: var(--blu); }
+	.sottotitolo { font-size: 17px; color: var(--grigio); margin: 0 0 6px; }
+	.versione { font-size: 13px; color: var(--grigio); margin: 0 0 28px; }
+	.box { background: var(--blu-chiaro); border-left: 4px solid var(--blu); border-radius: 6px; padding: 14px 18px; margin: 16px 0 18px; }
+	.box h3 { margin-top: 0; }
+	.box ol, .box ul { margin-bottom: 0; }
+	.consiglio { background: #f2f8ee; border-left: 4px solid #3c7d22; border-radius: 6px; padding: 10px 16px; margin: 14px 0; }
+	.attenzione { background: #fdf5e6; border-left: 4px solid #b26a00; border-radius: 6px; padding: 10px 16px; margin: 14px 0; }
+	.consiglio p:last-child, .attenzione p:last-child { margin-bottom: 0; }
+	.btn { display: inline-block; font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 4px; border: 1px solid #2271b1; color: #2271b1; background: #fff; white-space: nowrap; }
+	.btn.pieno { background: #2271b1; color: #fff; }
+	figure { margin: 16px 0 22px; break-inside: avoid; }
+	figure img { width: 100%; height: auto; display: block; border: 1px solid var(--bordo); border-radius: 6px; }
+	figcaption { font-size: 13px; color: var(--grigio); margin-top: 6px; }
+	.telefoni { display: flex; gap: 24px; justify-content: center; }
+	.telefoni figure { width: 44%; margin: 16px 0 22px; }
+	.telefoni img { border-radius: 14px; }
+	table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 14px; break-inside: avoid; }
+	th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--bordo); padding: 8px 10px; }
+	th { background: var(--blu-chiaro); color: var(--blu); }
+	td:first-child { font-weight: 600; white-space: nowrap; }
+	.indice { columns: 2; column-gap: 32px; padding-left: 20px; }
+	.indice li { margin-bottom: 4px; break-inside: avoid; }
+	.faq h3 { margin-bottom: 4px; }
+	.contatto { border: 1px dashed var(--grigio); border-radius: 6px; padding: 14px 18px; }
+	.riga { display: inline-block; min-width: 280px; border-bottom: 1px solid #1d232b; }
+	.nota-immagini { font-size: 13px; color: var(--grigio); }
+
+	@page { size: A4; margin: 16mm 16mm 18mm; @bottom-center { content: "Guida per l'insegnante · pagina " counter(page) " di " counter(pages); font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 8.5pt; color: #5b6675; } }
+	@media print {
+		body { font-size: 10.5pt; }
+		main { max-width: none; padding: 0; }
+		h2 { break-after: avoid; margin-top: 28px; }
+		h3 { break-after: avoid; }
+		.salto { break-before: page; }
+		.tieni { break-inside: avoid; }
+		a { text-decoration: none; }
+	}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Questionari di qualità CLIDA</h1>
+<p class="sottotitolo">Guida per l'insegnante: creare il questionario, dare il link agli studenti, leggere le statistiche.</p>
+<p class="versione">Versione 0.4 · dicembre 2026</p>
+
+<div class="box">
+	<h3>In breve: cinque passi</h3>
+	<ol>
+		<li>Entra nel sito con il tuo utente.</li>
+		<li>Crea il questionario: con il modello Md-10.1 basta un clic.</li>
+		<li>Premi <span class="btn pieno">Pubblica</span> e poi <span class="btn">Copia link</span>.</li>
+		<li>Manda il link agli studenti (email, WhatsApp o codice QR in aula).</li>
+		<li>Guarda le statistiche e, se serve, scarica il file Excel.</li>
+	</ol>
+</div>
+
+<h3>Indice</h3>
+<ol class="indice">
+	<li><a href="#accesso">Entrare nel sito</a></li>
+	<li><a href="#elenco">L'elenco dei questionari</a></li>
+	<li><a href="#creare">Creare un questionario</a></li>
+	<li><a href="#domande">Modificare le domande</a></li>
+	<li><a href="#link">Pubblicare e dare il link</a></li>
+	<li><a href="#studente">Cosa vede lo studente</a></li>
+	<li><a href="#chiudere">Chiudere o duplicare</a></li>
+	<li><a href="#statistiche">Le statistiche</a></li>
+	<li><a href="#excel">Excel e stampa</a></li>
+	<li><a href="#faq">Domande frequenti</a></li>
+	<li><a href="#aiuto">Chi contattare</a></li>
+</ol>
+
+<p class="nota-immagini">Le immagini vengono da un sito di prova con risposte inventate: sul sito della scuola l'indirizzo e i numeri saranno diversi.</p>
+
+<h2 id="accesso">1. Entrare nel sito</h2>
+<ol>
+	<li>Apri l'indirizzo del sito della scuola e aggiungi <strong>/wp-admin</strong> alla fine.</li>
+	<li>Scrivi il nome utente e la password che ti ha dato il referente tecnico.</li>
+	<li>Dopo l'accesso arrivi direttamente all'elenco <strong>Questionari</strong>.</li>
+</ol>
+<p>Il tuo utente vede solo i questionari e le statistiche. Non può modificare le pagine del sito, i plugin o gli altri utenti: non rischi di rompere niente.</p>
+<p>Se dimentichi la password, usa il link <em>«Password dimenticata?»</em> nella pagina di accesso.</p>
+<div class="consiglio"><p>Se vedi avvisi di WordPress come «WordPress … è disponibile», ignorali: gli aggiornamenti li fa il referente tecnico.</p></div>
+
+<h2 id="elenco">2. L'elenco dei questionari</h2>
+<figure>
+	<img src="img/01-elenco.png" alt="Elenco dei questionari con le colonne Titolo, Risposte e Data">
+	<figcaption>L'elenco dei questionari. La colonna «Risposte» dice quanti studenti hanno già compilato.</figcaption>
+</figure>
+<p>Porta il mouse sul titolo di un questionario per vedere le azioni:</p>
+<ul>
+	<li><strong>Modifica</strong>: cambia il titolo e le domande.</li>
+	<li><strong>Duplica</strong>: crea una copia con le stesse domande (vedi <a href="#chiudere">capitolo 7</a>).</li>
+	<li><strong>Statistiche</strong>: apre i risultati di quel questionario.</li>
+	<li><strong>Cestina</strong>: elimina il questionario. Usala solo per prove o errori (vedi <a href="#chiudere">capitolo 7</a>).</li>
+</ul>
+
+<h2 id="creare">3. Creare un questionario</h2>
+<h3>Dal modello Md-10.1 (consigliato)</h3>
+<p>In cima all'elenco clicca <span class="btn pieno">Crea dal modello Md-10.1</span>. Si apre una bozza con tutte le domande del questionario di qualità della scuola, già divise in sezioni e già tradotte in italiano, inglese, francese e tedesco.</p>
+<p>Controlla le domande, cambia il titolo se vuoi e premi <span class="btn pieno">Pubblica</span>.</p>
+<div class="attenzione"><p>Le traduzioni in <strong>francese e tedesco</strong> del modello sono nuove: prima di usarle con gli studenti falle rileggere da un collega madrelingua. Le correzioni si fanno come spiegato nel capitolo 4.</p></div>
+<h3>Da zero</h3>
+<p>Clicca <span class="btn">Nuovo questionario</span>, scrivi il titolo e aggiungi le domande con <span class="btn pieno">+ Domanda</span>.</p>
+<p>Il titolo compare in cima al modulo ed è uguale in tutte le lingue: scegli un titolo che capiscono tutti.</p>
+
+<h2 id="domande">4. Modificare le domande</h2>
+<figure>
+	<img src="img/02-modifica.png" alt="Schermata di modifica con i pulsanti delle lingue, una sezione e le prime domande">
+	<figcaption>La schermata di modifica. In alto scegli la lingua; a destra c'è il link per gli studenti.</figcaption>
+</figure>
+
+<h3>Le lingue</h3>
+<p>Sopra le domande trovi <strong>«Lingua che stai modificando»</strong> con i pulsanti Italiano, English, Français e Deutsch. Scrivi i testi nella lingua selezionata; per tradurre, clicca un'altra lingua e scrivi lì.</p>
+<ul>
+	<li><strong>✓</strong> vicino alla lingua: tutti i testi sono tradotti.</li>
+	<li><strong>(3 da tradurre)</strong>: mancano 3 testi in quella lingua.</li>
+</ul>
+<p>Se manca una traduzione, lo studente vede quel testo in italiano. Il questionario funziona lo stesso, ma è meglio tradurre tutto.</p>
+
+<div class="tieni">
+<h3>I tipi di domanda</h3>
+<p>Ogni domanda ha un menu per scegliere il tipo:</p>
+<table>
+	<tr><th>Tipo</th><th>Quando usarlo</th><th>Nelle statistiche</th></tr>
+	<tr><td>Scala 1-5</td><td>Giudizi: 1 Insufficiente, 2 Sufficiente, 3 Discreto, 4 Buono, 5 Ottimo. Le etichette sono già tradotte.</td><td>Media e quanti hanno dato ogni voto</td></tr>
+	<tr><td>Sì / No</td><td>Domande a cui si risponde sì o no.</td><td>Numeri e percentuali</td></tr>
+	<tr><td>Scelta singola</td><td>Una sola risposta fra quelle che scrivi tu (es. Sesso, Costo della scuola).</td><td>Numeri e percentuali</td></tr>
+	<tr><td>Scelta multipla</td><td>Lo studente può sceglierne più di una (es. «Come hai conosciuto la scuola?»).</td><td>Percentuale sugli studenti che hanno risposto</td></tr>
+	<tr><td>Testo breve (una riga)</td><td>Risposte corte: età, nazionalità, madrelingua.</td><td>Le risposte uguali sono contate insieme</td></tr>
+	<tr><td>Testo libero</td><td>Commenti e suggerimenti.</td><td>Elenco delle risposte con la data</td></tr>
+</table>
+</div>
+
+<h3>Le altre funzioni</h3>
+<ul>
+	<li><strong>Obbligatoria</strong>: lo studente non può inviare senza rispondere (vede un asterisco *). Usala poco: troppe domande obbligatorie fanno abbandonare il questionario.</li>
+	<li><span class="btn">+ Opzione</span> aggiunge una scelta; la <strong>×</strong> rossa la toglie. Ricordati di tradurre anche le opzioni.</li>
+	<li><span class="btn">+ Titolo sezione</span> aggiunge un titolo (es. «Valutazione dei docenti») che raggruppa le domande che lo seguono.</li>
+	<li><strong>↑ ↓</strong> spostano la domanda; <strong>Duplica</strong> la copia; <strong>Elimina</strong> la toglie (chiede conferma).</li>
+</ul>
+<figure>
+	<img src="img/03-nuova-domanda.png" alt="Fondo della lista con i pulsanti + Domanda e + Titolo sezione e una nuova domanda da tradurre">
+	<figcaption>Una nuova domanda in fondo alla lista. In alto «(1 da tradurre)» ricorda che mancano le traduzioni.</figcaption>
+</figure>
+<div class="attenzione"><p>Le modifiche si salvano solo quando premi il pulsante blu <span class="btn pieno">Aggiorna</span> (o <span class="btn pieno">Pubblica</span>) a destra.</p></div>
+
+<h2 id="link">5. Pubblicare e dare il link agli studenti</h2>
+<p>Dopo <span class="btn pieno">Pubblica</span>, a destra compare il riquadro <strong>«Link per gli studenti»</strong>:</p>
+<ul>
+	<li><span class="btn">Copia link</span> copia l'indirizzo: incollalo in un'email, su WhatsApp o nel gruppo della classe.</li>
+	<li><span class="btn">Apri</span> apre il questionario come lo vede lo studente: usalo per controllare prima di mandarlo.</li>
+	<li><span class="btn pieno">Vedi statistiche</span> apre i risultati.</li>
+</ul>
+<p>Ogni questionario ha il suo link. Chi non ha il link non lo trova, e il questionario non compare su Google.</p>
+<div class="consiglio"><p><strong>In aula:</strong> apri il link con <span class="btn">Apri</span> e crea un codice QR dal menu di condivisione del browser (in Google Chrome: «Crea codice QR»). Proiettalo alla lavagna: gli studenti lo inquadrano con il telefono e rispondono subito.</p></div>
+
+<div class="tieni">
+<h2 id="studente">6. Cosa vede lo studente</h2>
+<div class="telefoni">
+	<figure>
+		<img src="img/04-studente.png" alt="Il questionario sul telefono: pulsanti delle lingue e prime domande">
+		<figcaption>L'inizio del questionario sul telefono, con la scelta della lingua.</figcaption>
+	</figure>
+	<figure>
+		<img src="img/04b-studente-scala.png" alt="Domande con la scala da 1 a 5 sul telefono">
+		<figcaption>Le domande con la scala da 1 a 5.</figcaption>
+	</figure>
+</div>
+</div>
+<ul>
+	<li>Funziona sul telefono e sul computer, senza registrazione.</li>
+	<li>La lingua si sceglie da sola in base al telefono; lo studente può cambiarla con i pulsanti in alto.</li>
+	<li>Alla fine preme <strong>Invia</strong> e vede il messaggio di ringraziamento.</li>
+	<li>Dallo stesso telefono si compila una sola volta: se riapre il link vede solo il ringraziamento.</li>
+	<li>Un controllo anti-spam (Cloudflare Turnstile) lavora in automatico; ogni tanto chiede di cliccare una casella. Se compare «Attendi qualche secondo», basta aspettare e premere di nuovo Invia.</li>
+</ul>
+<div class="box"><p><strong>Il questionario è anonimo.</strong> Il sito salva solo le risposte, la lingua e la data. Non salva nome, email o indirizzo IP. Gli studenti possono rispondere con sincerità.</p></div>
+
+<h2 id="chiudere">7. Chiudere o duplicare un questionario</h2>
+<h3>Chiudere (non ricevere più risposte)</h3>
+<ol>
+	<li>Apri il questionario con <strong>Modifica</strong>.</li>
+	<li>Nel riquadro <strong>Pubblica</strong>, vicino a «Stato», clicca <strong>Modifica</strong> e scegli <strong>Bozza</strong>.</li>
+	<li>Premi <span class="btn pieno">Aggiorna</span>.</li>
+</ol>
+<p>Chi apre il link vede «Questionario non disponibile». Le statistiche restano. Per riaprirlo, pubblicalo di nuovo: il link è lo stesso.</p>
+<div class="attenzione"><p>Non mettere nel <strong>cestino</strong> un questionario di cui vuoi tenere le statistiche: dal cestino sparisce anche dalle statistiche. Per fermarlo usa la Bozza.</p></div>
+
+<h3>Duplicare</h3>
+<p><strong>Duplica</strong> crea una copia in bozza con le stesse domande, un link nuovo e zero risposte.</p>
+<div class="consiglio"><p><strong>Serve un questionario nuovo per ogni corso?</strong> No. Puoi usare lo stesso link tutto l'anno: nelle statistiche scegli le date e vedi ogni corso o mese. Duplica solo se vuoi un link separato per un gruppo, o se devi cambiare molte domande.</p></div>
+
+<div class="tieni">
+<h2 id="statistiche">8. Le statistiche</h2>
+<p>Apri <strong>Questionari → Statistiche</strong> nel menu a sinistra, oppure <strong>Statistiche</strong> sotto al titolo del questionario.</p>
+<figure>
+	<img src="img/05-statistiche.png" alt="Pagina delle statistiche con filtri, riepilogo e prime domande">
+	<figcaption>In alto i filtri e il riepilogo; sotto, i risultati domanda per domanda.</figcaption>
+</figure>
+</div>
+<h3>I filtri</h3>
+<ul>
+	<li><strong>Questionario</strong>: quale questionario guardare.</li>
+	<li><strong>Dal / Al</strong>: solo le risposte arrivate in quel periodo (per esempio le date di un corso).</li>
+	<li><strong>Lingua</strong>: solo chi ha compilato in quella lingua.</li>
+</ul>
+<p>Dopo aver scelto, premi <span class="btn">Filtra</span>.</p>
+<h3>Come leggere i risultati</h3>
+<ul>
+	<li><strong>Questionari compilati</strong>: quanti studenti hanno inviato il modulo.</li>
+	<li><strong>Media di tutte le valutazioni</strong>: la media di tutti i voti da 1 a 5 di tutte le domande a scala.</li>
+	<li><strong>«13 risposte»</strong> sotto una domanda: quanti hanno risposto a quella domanda. Può essere meno del totale, perché le domande non obbligatorie si possono saltare.</li>
+	<li><strong>Media</strong> nelle domande a scala: più è vicina a 5, meglio è.</li>
+	<li>Nella <strong>scelta multipla</strong> la somma delle percentuali può superare 100%, perché ogni studente può scegliere più risposte.</li>
+</ul>
+<figure>
+	<img src="img/06-medie.png" alt="Domande a scala con la media e le barre per ogni voto">
+	<figcaption>Domande a scala: la media e quanti studenti hanno dato ogni voto.</figcaption>
+</figure>
+<figure>
+	<img src="img/07-commenti.png" alt="Ultime domande e i suggerimenti scritti dagli studenti con la data">
+	<figcaption>In fondo, i suggerimenti scritti dagli studenti, con la data.</figcaption>
+</figure>
+
+<h2 id="excel">9. Excel e stampa</h2>
+<ul>
+	<li><span class="btn pieno">Scarica Excel (CSV)</span> scarica un file con una riga per ogni questionario compilato e una colonna per ogni domanda. Il file segue i filtri che hai scelto. Si apre con un doppio clic in Excel.</li>
+	<li>Con <strong>Google Fogli</strong>: File → Importa → Carica, e come separatore scegli «Punto e virgola».</li>
+	<li><span class="btn">Stampa</span> stampa la pagina delle statistiche. Nella finestra di stampa puoi scegliere «Salva come PDF» per archiviarla o mandarla per email.</li>
+</ul>
+
+<h2 id="faq" class="faq">10. Domande frequenti</h2>
+<div class="faq">
+	<h3>Ho fatto un errore di battitura in una domanda che ha già risposte. Posso correggerlo?</h3>
+	<p>Sì. Le risposte restano collegate alla domanda.</p>
+
+	<h3>Posso cambiare il significato di una domanda che ha già risposte?</h3>
+	<p>Meglio di no: le vecchie risposte comparirebbero sotto il nuovo testo e le statistiche si mescolerebbero. Duplica il questionario e cambia la copia.</p>
+
+	<h3>Posso cambiare il tipo di una domanda che ha già risposte?</h3>
+	<p>Evita. Per esempio, se passi da «Testo libero» a «Scala 1-5», le vecchie risposte scritte non compaiono più nelle statistiche.</p>
+
+	<h3>Cosa succede se elimino una domanda?</h3>
+	<p>Le sue risposte non si vedono più nelle statistiche e nel file Excel. Se ti servono, scarica prima l'Excel.</p>
+
+	<h3>Uno studente dice che non riesce a inviare.</h3>
+	<p>Controlla questi punti: le domande obbligatorie mancanti diventano rosse; se compare «Attendi qualche secondo», deve aspettare e premere di nuovo Invia; se compare «Errore nell'invio», riprovare dopo un minuto. Se il problema continua, avvisa il referente tecnico.</p>
+
+	<h3>Uno studente vuole correggere le risposte già inviate.</h3>
+	<p>Non è possibile: le risposte sono anonime e non si possono collegare a nessuno.</p>
+
+	<h3>Posso sapere chi ha risposto?</h3>
+	<p>No, per scelta. Il questionario è anonimo: così gli studenti rispondono con sincerità e la scuola rispetta la privacy.</p>
+
+	<h3>Uno studente può compilarlo due volte?</h3>
+	<p>Dallo stesso telefono no. Da un altro telefono o computer sì: il sistema è anonimo, quindi non può riconoscere la persona.</p>
+
+	<h3>Il modulo di contatto del sito cambia?</h3>
+	<p>No. I questionari sono separati dai moduli di contatto del sito.</p>
+</div>
+
+<h2 id="aiuto">11. Chi contattare</h2>
+<div class="contatto">
+	<p>Per problemi tecnici, accessi o domande su questa guida:</p>
+	<p>Referente tecnico: <span class="riga">&nbsp;</span></p>
+	<p>Email o telefono: <span class="riga">&nbsp;</span></p>
+</div>
+
+</main>
+</body>
+</html>

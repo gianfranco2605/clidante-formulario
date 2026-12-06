@@ -202,7 +202,7 @@ function clsv_stats_page() {
 		$s = isset( $data['q'][ $q['key'] ] ) ? $data['q'][ $q['key'] ] : array( 'n' => 0, 'sum' => 0, 'dist' => array(), 'texts' => array() );
 		echo '<div class="clsv-s-card"><h3>' . esc_html( $num . '. ' . clsv_label( $q['labels'], 'it' ) ) . '</h3>';
 		/* translators: %s: numero di risposte */
-		echo '<p class="description">' . esc_html( sprintf( __( '%s risposte', 'clidante-surveys' ), number_format_i18n( $s['n'] ) ) );
+		echo '<p class="description">' . esc_html( sprintf( _n( '%s risposta', '%s risposte', (int) $s['n'], 'clidante-surveys' ), number_format_i18n( $s['n'] ) ) );
 
 		if ( 'rating' === $q['type'] ) {
 			$n = array_sum( $s['dist'] );
@@ -210,9 +210,38 @@ function clsv_stats_page() {
 			for ( $v = 5; $v >= 1; $v-- ) {
 				echo clsv_bar( $v . ' – ' . $scale[ $v ]['it'], isset( $s['dist'][ $v ] ) ? $s['dist'][ $v ] : 0, $n ); // phpcs:ignore -- già escapato
 			}
-		} elseif ( 'text' === $q['type'] ) {
+		} elseif ( 'text' === $q['type'] || 'shorttext' === $q['type'] ) {
 			echo '</p>';
-			if ( $s['texts'] ) {
+			// Risposte brevi (nazionalità, lingua, età…): raggruppate con conteggio.
+			$max_len = 0;
+			foreach ( $s['texts'] as $t ) {
+				$max_len = max( $max_len, function_exists( 'mb_strlen' ) ? mb_strlen( $t['text'] ) : strlen( $t['text'] ) );
+			}
+			if ( $s['texts'] && ( 'shorttext' === $q['type'] || $max_len <= 40 ) ) {
+				$groups = array();
+				foreach ( $s['texts'] as $t ) {
+					$label = trim( preg_replace( '/\s+/u', ' ', $t['text'] ) );
+					$norm  = function_exists( 'mb_strtolower' ) ? mb_strtolower( $label ) : strtolower( $label );
+					if ( ! isset( $groups[ $norm ] ) ) {
+						$groups[ $norm ] = array( 'label' => $label, 'n' => 0 );
+					}
+					$groups[ $norm ]['n']++;
+				}
+				uasort(
+					$groups,
+					function ( $a, $b ) {
+						return $b['n'] - $a['n'];
+					}
+				);
+				$total = count( $s['texts'] );
+				foreach ( array_slice( $groups, 0, 15 ) as $g ) {
+					echo clsv_bar( $g['label'], $g['n'], $total ); // phpcs:ignore -- già escapato
+				}
+				if ( count( $groups ) > 15 ) {
+					/* translators: %d: numero di altre risposte diverse */
+					echo '<p class="description">' . esc_html( sprintf( __( '…e altre %d risposte diverse (vedi export Excel).', 'clidante-surveys' ), count( $groups ) - 15 ) ) . '</p>';
+				}
+			} elseif ( $s['texts'] ) {
 				echo '<ul class="clsv-s-texts">';
 				foreach ( array_slice( $s['texts'], 0, 200 ) as $t ) {
 					echo '<li><span>' . esc_html( get_date_from_gmt( $t['date'], 'd/m/Y' ) ) . '</span> ' . esc_html( $t['text'] ) . '</li>';
@@ -308,7 +337,7 @@ add_action(
 					$line[] = '';
 				} elseif ( null !== $row['value_num'] ) {
 					$line[] = (int) $row['value_num'];
-				} elseif ( 'text' === $q['type'] ) {
+				} elseif ( 'text' === $q['type'] || 'shorttext' === $q['type'] ) {
 					$line[] = $row['value_text'];
 				} else {
 					$parts = array();

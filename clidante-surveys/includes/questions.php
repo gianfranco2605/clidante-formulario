@@ -19,7 +19,7 @@ function clsv_languages() {
  * Tipi di domanda ammessi.
  */
 function clsv_question_types() {
-	return array( 'rating', 'yesno', 'choice', 'multichoice', 'text' );
+	return array( 'rating', 'yesno', 'choice', 'multichoice', 'shorttext', 'text' );
 }
 
 /**
