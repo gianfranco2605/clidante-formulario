@@ -136,6 +136,47 @@ function clsv_save_questions( $survey_id, $questions ) {
 }
 
 /**
+ * Tempo stimato per compilare il questionario, in minuti (almeno 1).
+ * Secondi medi per tipo di domanda, con le domande facoltative incluse:
+ * meglio una stima onesta che una promessa che lo studente scopre falsa.
+ */
+function clsv_estimated_minutes( $questions ) {
+	$seconds = array(
+		'rating'      => 6,
+		'yesno'       => 5,
+		'choice'      => 6,
+		'multichoice' => 10,
+		'shorttext'   => 10,
+		'text'        => 20,
+	);
+	$total   = 0;
+	foreach ( (array) $questions as $q ) {
+		$total += isset( $seconds[ $q['type'] ] ) ? $seconds[ $q['type'] ] : 8;
+	}
+	return max( 1, (int) round( $total / 60 ) );
+}
+
+/**
+ * "Circa N minuti" nella lingua richiesta.
+ */
+function clsv_time_label( $minutes, $lang ) {
+	$one  = array(
+		'it' => 'Circa 1 minuto',
+		'en' => 'About 1 minute',
+		'fr' => 'Environ 1 minute',
+		'de' => 'Etwa 1 Minute',
+	);
+	$many = array(
+		'it' => 'Circa %d minuti',
+		'en' => 'About %d minutes',
+		'fr' => 'Environ %d minutes',
+		'de' => 'Etwa %d Minuten',
+	);
+	$lang = isset( $one[ $lang ] ) ? $lang : 'it';
+	return 1 === (int) $minutes ? $one[ $lang ] : sprintf( $many[ $lang ], (int) $minutes );
+}
+
+/**
  * Testo di una domanda nella lingua richiesta, con ripiego su it, en.
  */
 function clsv_label( $labels, $lang ) {

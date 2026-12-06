@@ -138,7 +138,7 @@
 
 	function sectionCard(it, i) {
 		return el('div', { class: 'clsv-b-card clsv-b-section' }, [
-			el('div', { class: 'clsv-b-head' }, [el('strong', { text: 'Titolo sezione' }), toolbar(i)]),
+			el('div', { class: 'clsv-b-head' }, [el('strong', { text: 'Sezione · nuova pagina' }), toolbar(i)]),
 			labelInput(it, 'Titolo della sezione (' + cfg.languages[lang] + ')')
 		]);
 	}
@@ -172,10 +172,11 @@
 			el('button', { type: 'button', class: 'button button-primary', text: '+ Domanda', onclick: function () {
 				items.push({ kind: 'q', key: rid('q_'), type: 'rating', required: false, labels: emptyLabels(), options: [] }); render();
 			} }),
-			el('button', { type: 'button', class: 'button', text: '+ Titolo sezione', onclick: function () {
+			el('button', { type: 'button', class: 'button', text: '+ Sezione (nuova pagina)', onclick: function () {
 				items.push({ kind: 'section', labels: emptyLabels() }); render();
 			} })
 		]));
+		root.appendChild(el('p', { class: 'description', text: 'Ogni sezione è una pagina: lo studente vede una sezione alla volta e passa alla successiva con «Avanti». Senza sezioni, tutte le domande stanno in una sola pagina.' }));
 		serialize();
 	}
 

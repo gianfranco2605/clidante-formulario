@@ -136,13 +136,48 @@ function clsv_shortcode( $atts ) {
 					'fr' => 'Veuillez patienter quelques secondes : la vérification anti-spam est en cours.',
 					'de' => 'Bitte warten Sie einige Sekunden: Die Spam-Prüfung läuft.',
 				),
+				'next'     => array(
+					'it' => 'Avanti',
+					'en' => 'Next',
+					'fr' => 'Suivant',
+					'de' => 'Weiter',
+				),
+				'back'     => array(
+					'it' => 'Indietro',
+					'en' => 'Back',
+					'fr' => 'Retour',
+					'de' => 'Zurück',
+				),
+				// {n} = parte attuale, {t} = numero di parti.
+				'progress' => array(
+					'it' => 'Parte {n} di {t}',
+					'en' => 'Part {n} of {t}',
+					'fr' => 'Partie {n} sur {t}',
+					'de' => 'Teil {n} von {t}',
+				),
 			),
 		)
 	);
 
-	$langs = clsv_languages();
-	$scale = clsv_rating_scale();
-	$yn    = clsv_yesno_labels();
+	$langs   = clsv_languages();
+	$scale   = clsv_rating_scale();
+	$yn      = clsv_yesno_labels();
+	$minutes = clsv_estimated_minutes( $questions );
+
+	// Ogni sezione è una pagina del modulo: lo studente vede una sezione alla volta.
+	$steps = array();
+	foreach ( $questions as $q ) {
+		$last = count( $steps ) - 1;
+		if ( $last < 0 || $steps[ $last ]['section'] !== $q['section'] ) {
+			$steps[] = array(
+				'section'   => $q['section'],
+				'questions' => array(),
+			);
+			++$last;
+		}
+		$steps[ $last ]['questions'][] = $q;
+	}
+	$multi = count( $steps ) > 1;
 
 	ob_start();
 	?>
@@ -153,27 +188,37 @@ function clsv_shortcode( $atts ) {
 			<?php endforeach; ?>
 		</div>
 		<h2 class="clsv-title"><?php echo esc_html( get_the_title( $post ) ); ?></h2>
+		<p class="clsv-intro">
+			<svg class="clsv-clock" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+			<?php foreach ( $langs as $code => $name ) : ?>
+				<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( clsv_time_label( $minutes, $code ) ); ?></span>
+			<?php endforeach; ?>
+		</p>
 
 		<form class="clsv-form" novalidate>
 			<div class="clsv-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+			<?php if ( $multi ) : ?>
+				<div class="clsv-progress" hidden>
+					<p class="clsv-progress-text" aria-live="polite"></p>
+					<div class="clsv-progress-bar" aria-hidden="true"><span></span></div>
+				</div>
+			<?php endif; ?>
 			<?php
-			$section = null;
-			$n       = 0;
-			foreach ( $questions as $q ) :
-				$n++;
-				if ( $q['section'] !== $section ) :
-					$section = $q['section'];
-					if ( '' !== implode( '', $section ) ) :
-						?>
-						<h3 class="clsv-section">
-							<?php foreach ( $langs as $code => $name ) : ?>
-								<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( clsv_label( $section, $code ) ); ?></span>
-							<?php endforeach; ?>
-						</h3>
-						<?php
-					endif;
-				endif;
+			$n = 0;
+			foreach ( $steps as $step ) :
 				?>
+				<div class="clsv-step" tabindex="-1">
+				<?php if ( '' !== implode( '', $step['section'] ) ) : ?>
+					<h3 class="clsv-section">
+						<?php foreach ( $langs as $code => $name ) : ?>
+							<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( clsv_label( $step['section'], $code ) ); ?></span>
+						<?php endforeach; ?>
+					</h3>
+				<?php endif; ?>
+				<?php
+				foreach ( $step['questions'] as $q ) :
+					$n++;
+					?>
 				<fieldset class="clsv-q" data-key="<?php echo esc_attr( $q['key'] ); ?>" data-type="<?php echo esc_attr( $q['type'] ); ?>" data-required="<?php echo $q['required'] ? '1' : '0'; ?>">
 					<legend>
 						<?php foreach ( $langs as $code => $name ) : ?>
@@ -218,13 +263,20 @@ function clsv_shortcode( $atts ) {
 						<textarea name="<?php echo esc_attr( $q['key'] ); ?>" rows="3" maxlength="2000"></textarea>
 					<?php endif; ?>
 				</fieldset>
+				<?php endforeach; ?>
+				</div>
 			<?php endforeach; ?>
 
 			<?php if ( $ts['sitekey'] ) : ?>
-				<div class="cf-turnstile clsv-turnstile" data-sitekey="<?php echo esc_attr( $ts['sitekey'] ); ?>" data-action="clsv-submit" data-language="auto"></div>
+				<?php // Il riquadro di Cloudflare compare solo se serve un'azione dello studente. ?>
+				<div class="cf-turnstile clsv-turnstile" data-sitekey="<?php echo esc_attr( $ts['sitekey'] ); ?>" data-action="clsv-submit" data-language="auto" data-appearance="interaction-only"></div>
 			<?php endif; ?>
 			<p class="clsv-msg" role="alert" hidden></p>
-			<button type="submit" class="clsv-submit"></button>
+			<div class="clsv-nav">
+				<button type="button" class="clsv-prev" hidden></button>
+				<button type="button" class="clsv-next" hidden></button>
+				<button type="submit" class="clsv-submit"></button>
+			</div>
 		</form>
 		<p class="clsv-done" hidden></p>
 	</div>

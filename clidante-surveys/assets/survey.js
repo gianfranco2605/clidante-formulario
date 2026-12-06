@@ -1,33 +1,127 @@
 (function () {
 	'use strict';
 
+	var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+	function toArray(list) { return Array.prototype.slice.call(list); }
+
 	function init(root) {
 		var id = root.getAttribute('data-survey');
 		var doneKey = 'clsv_done_' + id;
 		var form = root.querySelector('.clsv-form');
+		var intro = root.querySelector('.clsv-intro');
 		var msg = root.querySelector('.clsv-msg');
 		var done = root.querySelector('.clsv-done');
 		var submit = root.querySelector('.clsv-submit');
+		var prev = root.querySelector('.clsv-prev');
+		var next = root.querySelector('.clsv-next');
+		var progress = root.querySelector('.clsv-progress');
+		var steps = toArray(root.querySelectorAll('.clsv-step'));
+		// Una sezione per pagina, se il questionario ha più sezioni.
+		var stepMode = steps.length > 1 && !!(prev && next && progress);
+		var current = 0;
+		var finished = false;
+		var canHistory = !!(window.history && window.history.pushState);
 
 		function t(group) {
 			var lang = root.getAttribute('data-lang');
 			return (CLSV.i18n[group] && (CLSV.i18n[group][lang] || CLSV.i18n[group].it)) || '';
 		}
 
+		function showMsg(key) {
+			msg.setAttribute('data-msg', key);
+			msg.textContent = t(key);
+			msg.hidden = false;
+		}
+
+		function hideMsg() {
+			msg.hidden = true;
+			msg.removeAttribute('data-msg');
+		}
+
 		function refreshTexts() {
 			submit.textContent = t('send');
+			if (stepMode) {
+				prev.textContent = t('back');
+				next.textContent = t('next');
+				progress.querySelector('.clsv-progress-text').textContent =
+					t('progress').replace('{n}', current + 1).replace('{t}', steps.length);
+			}
+			if (!msg.hidden && msg.getAttribute('data-msg')) { msg.textContent = t(msg.getAttribute('data-msg')); }
 			if (!done.hidden) { done.textContent = t('thanks'); }
 		}
 
+		function scrollTo(el, block) {
+			if (el.scrollIntoView) { el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: block }); }
+		}
+
 		function showDone() {
+			finished = true;
 			form.hidden = true;
+			if (intro) { intro.hidden = true; }
 			done.hidden = false;
 			done.textContent = t('thanks');
 		}
 
+		function readValue(q) {
+			var type = q.getAttribute('data-type');
+			if (type === 'multichoice') {
+				var list = toArray(q.querySelectorAll('input:checked')).map(function (i) { return i.value; });
+				return list.length ? list : null;
+			}
+			if (type === 'text' || type === 'shorttext') {
+				return q.querySelector('textarea, input.clsv-input').value.trim() || null;
+			}
+			var c = q.querySelector('input:checked');
+			return c ? c.value : null;
+		}
+
+		// Segna le domande obbligatorie senza risposta; restituisce la prima.
+		function check(questions) {
+			var first = null;
+			questions.forEach(function (q) {
+				var missing = q.getAttribute('data-required') === '1' && readValue(q) === null;
+				q.classList.toggle('has-error', missing);
+				if (missing && !first) { first = q; }
+			});
+			return first;
+		}
+
+		function focusQuestion(q) {
+			scrollTo(q, 'center');
+			var field = q.querySelector('input, textarea');
+			if (field) { field.focus({ preventScroll: true }); }
+		}
+
+		// Mostra la parte i del questionario.
+		function show(i, scroll) {
+			current = Math.max(0, Math.min(i, steps.length - 1));
+			var last = current === steps.length - 1;
+			steps.forEach(function (s, k) { s.hidden = k !== current; });
+			prev.hidden = current === 0;
+			next.hidden = last;
+			submit.hidden = !last;
+			progress.querySelector('.clsv-progress-bar span').style.width = ((current + 1) / steps.length * 100) + '%';
+			hideMsg();
+			refreshTexts();
+			if (scroll) {
+				scrollTo(form, 'start');
+				steps[current].focus({ preventScroll: true });
+			}
+		}
+
+		// Ogni parte entra nella cronologia: il tasto "indietro" del telefono
+		// torna alla parte precedente invece di uscire dalla pagina e perdere le risposte.
+		function remember(replace) {
+			if (!canHistory) { return; }
+			var state = Object.assign({}, window.history.state || {}, { clsv: id, step: current });
+			try {
+				if (replace) { window.history.replaceState(state, ''); } else { window.history.pushState(state, ''); }
+			} catch (e) { canHistory = false; }
+		}
+
 		var saved = null;
 		try { saved = window.localStorage.getItem(doneKey); } catch (e) { saved = null; }
-		if (saved) { showDone(); }
 
 		// Lingua: dal browser se disponibile, altrimenti italiano.
 		var nav = (navigator.language || 'it').slice(0, 2);
@@ -40,46 +134,82 @@
 				refreshTexts();
 			});
 		});
+
+		if (stepMode) {
+			progress.hidden = false;
+			show(0, false);
+			remember(true);
+
+			next.addEventListener('click', function () {
+				var bad = check(toArray(steps[current].querySelectorAll('.clsv-q')));
+				if (bad) {
+					showMsg('missing');
+					focusQuestion(bad);
+					return;
+				}
+				show(current + 1, true);
+				remember(false);
+			});
+
+			prev.addEventListener('click', function () {
+				var st = canHistory ? window.history.state : null;
+				if (st && st.clsv === id && st.step === current && current > 0) {
+					window.history.back(); // il resto lo fa "popstate"
+				} else {
+					show(current - 1, true);
+					remember(true);
+				}
+			});
+
+			window.addEventListener('popstate', function (e) {
+				var st = e.state;
+				if (finished || !st || st.clsv !== id) { return; }
+				show(st.step, true);
+			});
+		}
 		refreshTexts();
+		if (saved) { showDone(); }
+
+		// Appena si risponde, la domanda non è più segnata in rosso.
+		function clearError(e) {
+			var q = e.target.closest ? e.target.closest('.clsv-q') : null;
+			if (q && q.classList.contains('has-error') && readValue(q) !== null) { q.classList.remove('has-error'); }
+		}
+		form.addEventListener('change', clearError);
+		form.addEventListener('input', clearError);
 
 		form.addEventListener('submit', function (ev) {
 			ev.preventDefault();
-			msg.hidden = true;
-			var answers = {};
-			var bad = false;
-
-			form.querySelectorAll('.clsv-q').forEach(function (q) {
-				var key = q.getAttribute('data-key');
-				var type = q.getAttribute('data-type');
-				var value = null;
-				if (type === 'multichoice') {
-					value = Array.prototype.map.call(q.querySelectorAll('input:checked'), function (i) { return i.value; });
-					if (!value.length) { value = null; }
-				} else if (type === 'text' || type === 'shorttext') {
-					value = q.querySelector('textarea, input.clsv-input').value.trim() || null;
-				} else {
-					var c = q.querySelector('input:checked');
-					value = c ? c.value : null;
-				}
-				var missing = value === null && q.getAttribute('data-required') === '1';
-				q.classList.toggle('has-error', missing);
-				if (missing) { bad = true; }
-				if (value !== null) { answers[key] = value; }
-			});
-
-			if (bad) {
-				msg.textContent = t('missing');
-				msg.hidden = false;
+			// "Invio" dalla tastiera in un campo di testo: nelle parti intermedie vale "Avanti".
+			if (stepMode && current < steps.length - 1) {
+				next.click();
 				return;
 			}
+			hideMsg();
+			var questions = toArray(form.querySelectorAll('.clsv-q'));
+			var bad = check(questions);
+			if (bad) {
+				if (stepMode) {
+					var k = steps.indexOf(bad.closest('.clsv-step'));
+					if (k !== current) { show(k, false); remember(false); }
+				}
+				showMsg('missing');
+				focusQuestion(bad);
+				return;
+			}
+
+			var answers = {};
+			questions.forEach(function (q) {
+				var value = readValue(q);
+				if (value !== null) { answers[q.getAttribute('data-key')] = value; }
+			});
 
 			// Cloudflare Turnstile (se attivo): serve il token prima di inviare.
 			var widget = form.querySelector('.clsv-turnstile');
 			var tokenField = form.querySelector('[name="cf-turnstile-response"]');
 			var token = tokenField ? tokenField.value : '';
 			if (widget && !token) {
-				msg.textContent = t('wait');
-				msg.hidden = false;
+				showMsg('wait');
 				return;
 			}
 
@@ -100,9 +230,9 @@
 			}).then(function () {
 				try { window.localStorage.setItem(doneKey, '1'); } catch (e) { /* ignora */ }
 				showDone();
+				scrollTo(root, 'start');
 			}).catch(function () {
-				msg.textContent = t('error');
-				msg.hidden = false;
+				showMsg('error');
 				submit.disabled = false;
 				// Il token Turnstile vale una sola volta: ne serve uno nuovo.
 				if (widget && window.turnstile) { window.turnstile.reset(widget); }

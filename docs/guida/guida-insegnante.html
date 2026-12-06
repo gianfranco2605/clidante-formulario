@@ -59,7 +59,7 @@
 
 <h1>Questionari di qualità CLIDA</h1>
 <p class="sottotitolo">Guida per l'insegnante: creare il questionario, dare il link agli studenti, leggere le statistiche.</p>
-<p class="versione">Versione 0.4.1 · dicembre 2026</p>
+<p class="versione">Versione 0.5.0 · dicembre 2026</p>
 
 <div class="box">
 	<h3>In breve: cinque passi</h3>
@@ -153,11 +153,12 @@
 <ul>
 	<li><strong>Obbligatoria</strong>: lo studente non può inviare senza rispondere (vede un asterisco *). Usala poco: troppe domande obbligatorie fanno abbandonare il questionario.</li>
 	<li><span class="btn">+ Opzione</span> aggiunge una scelta; la <strong>×</strong> rossa la toglie. Ricordati di tradurre anche le opzioni.</li>
-	<li><span class="btn">+ Titolo sezione</span> aggiunge un titolo (es. «Valutazione dei docenti») che raggruppa le domande che lo seguono.</li>
+	<li><span class="btn">+ Sezione (nuova pagina)</span> aggiunge una sezione con il suo titolo (es. «Valutazione dei docenti»). <strong>Ogni sezione è una pagina</strong>: lo studente vede una sezione alla volta e passa alla successiva con «Avanti». Senza sezioni, tutte le domande stanno in una sola pagina.</li>
 	<li><strong>↑ ↓</strong> spostano la domanda; <strong>Duplica</strong> la copia; <strong>Elimina</strong> la toglie (chiede conferma).</li>
 </ul>
+<div class="consiglio"><p><strong>Sezioni brevi:</strong> non più di 8–10 domande per sezione. Sul telefono una pagina corta si compila più volentieri di una lista lunghissima.</p></div>
 <figure>
-	<img src="img/03-nuova-domanda.png" alt="Fondo della lista con i pulsanti + Domanda e + Titolo sezione e una nuova domanda da tradurre">
+	<img src="img/03-nuova-domanda.png" alt="Fondo della lista con i pulsanti + Domanda e + Sezione (nuova pagina) e una nuova domanda da tradurre">
 	<figcaption>Una nuova domanda in fondo alla lista. In alto «(1 da tradurre)» ricorda che mancano le traduzioni.</figcaption>
 </figure>
 <div class="attenzione"><p>Le modifiche si salvano solo quando premi il pulsante blu <span class="btn pieno">Aggiorna</span> (o <span class="btn pieno">Pubblica</span>) a destra.</p></div>
@@ -176,21 +177,23 @@
 <h2 id="studente">6. Cosa vede lo studente</h2>
 <div class="telefoni">
 	<figure>
-		<img src="img/04-studente.png" alt="Il questionario sul telefono: pulsanti delle lingue e prime domande">
-		<figcaption>L'inizio del questionario sul telefono, con la scelta della lingua.</figcaption>
+		<img src="img/04-studente.png" alt="Il questionario sul telefono: lingue, tempo stimato, «Parte 1 di 5» e prime domande">
+		<figcaption>L'inizio sul telefono: la lingua, il tempo stimato e la parte in cui si trova.</figcaption>
 	</figure>
 	<figure>
-		<img src="img/04b-studente-scala.png" alt="Domande con la scala da 1 a 5 sul telefono">
-		<figcaption>Le domande con la scala da 1 a 5.</figcaption>
+		<img src="img/04b-studente-scala.png" alt="Parte 4 di 5 sul telefono: domande con la scala da 1 a 5 e pulsanti Indietro e Avanti">
+		<figcaption>Una parte con la scala da 1 a 5 e i pulsanti «Indietro» e «Avanti».</figcaption>
 	</figure>
 </div>
 </div>
 <ul>
 	<li>Funziona sul telefono e sul computer, senza registrazione.</li>
 	<li>La lingua si sceglie da sola in base al telefono; lo studente può cambiarla con i pulsanti in alto.</li>
-	<li>Alla fine preme <strong>Invia</strong> e vede il messaggio di ringraziamento.</li>
+	<li>Sotto il titolo vede quanto dura (es. «Circa 4 minuti»): il sito lo calcola da solo in base alle domande.</li>
+	<li>Risponde una sezione alla volta: la barra rossa e la scritta «Parte 2 di 5» mostrano a che punto è. Con «Indietro» (anche con il tasto indietro del telefono) torna alla parte prima senza perdere le risposte.</li>
+	<li>Nell'ultima parte preme <strong>Invia</strong> e vede il messaggio di ringraziamento.</li>
 	<li>Dallo stesso telefono si compila una sola volta: se riapre il link vede solo il ringraziamento.</li>
-	<li>Un controllo anti-spam (Cloudflare Turnstile) lavora in automatico; ogni tanto chiede di cliccare una casella. Se compare «Attendi qualche secondo», basta aspettare e premere di nuovo Invia.</li>
+	<li>Un controllo anti-spam (Cloudflare Turnstile) lavora in automatico e di solito non si vede; solo raramente compare una casella da cliccare. Se compare «Attendi qualche secondo», basta aspettare e premere di nuovo Invia.</li>
 </ul>
 <div class="box"><p><strong>Il questionario è anonimo.</strong> Il sito salva solo le risposte, la lingua e la data. Non salva nome, email o indirizzo IP. Gli studenti possono rispondere con sincerità.</p></div>
 
@@ -262,7 +265,7 @@
 	<p>Le sue risposte non si vedono più nelle statistiche e nel file Excel. Se ti servono, scarica prima l'Excel.</p>
 
 	<h3>Uno studente dice che non riesce a inviare.</h3>
-	<p>Controlla questi punti: le domande obbligatorie mancanti diventano rosse; se compare «Attendi qualche secondo», deve aspettare e premere di nuovo Invia; se compare «Errore nell'invio», riprovare dopo un minuto. Se il problema continua, avvisa il referente tecnico.</p>
+	<p>Controlla questi punti: se «Avanti» o «Invia» non funzionano, manca una domanda obbligatoria, che diventa rossa; se compare «Attendi qualche secondo», deve aspettare e premere di nuovo Invia; se compare «Errore nell'invio», riprovare dopo un minuto. Se il problema continua, avvisa il referente tecnico.</p>
 
 	<h3>Uno studente vuole correggere le risposte già inviate.</h3>
 	<p>Non è possibile: le risposte sono anonime e non si possono collegare a nessuno.</p>
