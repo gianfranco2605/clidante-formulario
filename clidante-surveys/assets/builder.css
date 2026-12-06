@@ -1,0 +1,11 @@
+#clsv-builder { max-width: 900px; }
+.clsv-b-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 14px; position: sticky; top: 32px; background: #fff; padding: 8px 0; z-index: 5; }
+.clsv-b-card { border: 1px solid #dcdcde; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; background: #fff; }
+.clsv-b-section { background: #f0f6fc; border-color: #72aee6; }
+.clsv-b-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.clsv-b-tools { margin-left: auto; display: flex; gap: 10px; }
+.clsv-b-tools .button-link { text-decoration: none; }
+.clsv-b-del { color: #b32d2e !important; }
+.clsv-b-opts { margin: 8px 0 0 18px; }
+.clsv-b-opt { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+.clsv-b-add { display: flex; gap: 8px; }

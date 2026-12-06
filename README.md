@@ -1,0 +1,31 @@
+# Clidante Surveys
+
+Plugin WordPress per questionari di qualità percepita, sviluppato per una scuola di lingua italiana.
+L'insegnante crea e modifica i questionari dalla bacheca, gli studenti li compilano in 4 lingue e la scuola vede subito le statistiche.
+
+## Funzioni
+- **Questionari illimitati** creati dalla bacheca: aggiungi, riordina, duplica domande e questionari.
+- **5 tipi di domanda**: scala 1-5, sì/no, scelta singola, scelta multipla, testo libero.
+- **4 lingue** (IT/EN/FR/DE) per ogni domanda; lo studente sceglie la lingua nel modulo e il builder segnala le traduzioni mancanti.
+- **Link per gli studenti**: ogni questionario ha il suo link, senza dover creare pagine.
+- **Statistiche**: media e distribuzione per domanda, percentuali, commenti, filtri per periodo e lingua, stampa.
+- **Export CSV** pronto per Excel (UTF-8, separatore `;`, protezione dalle formule).
+- **Ruolo "Insegnante questionari"**: gestisce solo i questionari, non il resto del sito.
+- **Privacy**: risposte anonime, nessun IP salvato, pagina non indicizzata e fuori dalla cache.
+- **Modello Md-10.1** già pronto (34 campi), vedi `docs/questionario-md-10-1.md`.
+
+## Installazione
+1. Copia la cartella `clidante-surveys/` in `wp-content/plugins/` e attiva il plugin.
+2. Crea una pagina con lo shortcode `[clidante_survey]`: diventa la pagina dei link per gli studenti.
+3. In **Questionari** usa **Crea dal modello Md-10.1** oppure **Nuovo questionario**, poi pubblica e copia il link.
+
+Per mostrare un questionario preciso in una pagina: `[clidante_survey id="123"]`.
+
+## Requisiti
+WordPress 6.0+, PHP 8.0+ (testato su PHP 8.2 e WordPress 6.9).
+
+## Sviluppo
+Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
+
+## Stato
+Versione 0.2.0, in sviluppo. Da fare: Cloudflare Turnstile, guida per l'insegnante, revisione dei testi FR/DE.

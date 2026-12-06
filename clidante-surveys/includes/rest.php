@@ -1,0 +1,162 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			'clidante-surveys/v1',
+			'/submit',
+			array(
+				'methods'             => 'POST',
+				'callback'            => 'clsv_rest_submit',
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
+);
+
+/**
+ * Limite di frequenza: solo un hash (mai l'IP in chiaro) con scadenza di 1 ora.
+ * Soglia alta perché in una classe gli studenti condividono la stessa rete.
+ */
+function clsv_rate_limited() {
+	$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+	$ua   = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+	$key  = 'clsv_rl_' . substr( hash_hmac( 'sha256', $ip . '|' . $ua, wp_salt( 'auth' ) ), 0, 32 );
+	$hits = (int) get_transient( $key );
+	if ( $hits >= 20 ) {
+		return true;
+	}
+	set_transient( $key, $hits + 1, HOUR_IN_SECONDS );
+	return false;
+}
+
+function clsv_rest_submit( WP_REST_Request $request ) {
+	global $wpdb;
+
+	$params = $request->get_json_params();
+	if ( ! is_array( $params ) ) {
+		$params = $request->get_params();
+	}
+
+	// Honeypot: un campo che gli umani non vedono.
+	if ( ! empty( $params['website'] ) ) {
+		return new WP_REST_Response( array( 'ok' => true ), 200 ); // finto successo ai bot
+	}
+
+	if ( clsv_rate_limited() ) {
+		return new WP_Error( 'clsv_rate', __( 'Troppi invii, riprova più tardi.', 'clidante-surveys' ), array( 'status' => 429 ) );
+	}
+
+	$survey_id = isset( $params['survey_id'] ) ? (int) $params['survey_id'] : 0;
+	$survey    = $survey_id ? get_post( $survey_id ) : null;
+	if ( ! $survey || 'clsv_survey' !== $survey->post_type || 'publish' !== $survey->post_status ) {
+		return new WP_Error( 'clsv_survey', __( 'Questionario non disponibile.', 'clidante-surveys' ), array( 'status' => 404 ) );
+	}
+
+	$lang = isset( $params['lang'] ) ? sanitize_key( $params['lang'] ) : '';
+	if ( ! array_key_exists( $lang, clsv_languages() ) ) {
+		$lang = 'it';
+	}
+
+	$questions = clsv_get_questions( $survey_id );
+	$answers   = isset( $params['answers'] ) && is_array( $params['answers'] ) ? $params['answers'] : array();
+	$rows      = array();
+	$missing   = array();
+
+	foreach ( $questions as $q ) {
+		$key = $q['key'];
+		$raw = isset( $answers[ $key ] ) ? $answers[ $key ] : null;
+		$num = null;
+		$txt = null;
+
+		switch ( $q['type'] ) {
+			case 'rating':
+				$n = is_numeric( $raw ) ? (int) $raw : 0;
+				if ( $n >= 1 && $n <= 5 ) {
+					$num = $n;
+				}
+				break;
+			case 'yesno':
+				if ( 'yes' === $raw || 'no' === $raw ) {
+					$txt = $raw;
+				}
+				break;
+			case 'choice':
+				$valid = wp_list_pluck( $q['options'], 'value' );
+				if ( is_string( $raw ) && in_array( $raw, $valid, true ) ) {
+					$txt = $raw;
+				}
+				break;
+			case 'multichoice':
+				$valid = wp_list_pluck( $q['options'], 'value' );
+				$list  = is_array( $raw ) ? array_values( array_intersect( $valid, array_map( 'strval', $raw ) ) ) : array();
+				if ( $list ) {
+					$txt = implode( ',', $list );
+				}
+				break;
+			case 'text':
+				if ( is_string( $raw ) ) {
+					$t = trim( sanitize_textarea_field( wp_unslash( $raw ) ) );
+					if ( '' !== $t ) {
+						$txt = function_exists( 'mb_substr' ) ? mb_substr( $t, 0, 2000 ) : substr( $t, 0, 2000 );
+					}
+				}
+				break;
+		}
+
+		if ( null === $num && null === $txt ) {
+			if ( ! empty( $q['required'] ) ) {
+				$missing[] = $key;
+			}
+			continue;
+		}
+		$rows[] = array( $key, $num, $txt );
+	}
+
+	if ( $missing ) {
+		return new WP_Error(
+			'clsv_missing',
+			__( 'Rispondi a tutte le domande obbligatorie.', 'clidante-surveys' ),
+			array(
+				'status'  => 400,
+				'missing' => $missing,
+			)
+		);
+	}
+	if ( ! $rows ) {
+		return new WP_Error( 'clsv_empty', __( 'Nessuna risposta ricevuta.', 'clidante-surveys' ), array( 'status' => 400 ) );
+	}
+
+	$ok = $wpdb->insert(
+		$wpdb->prefix . 'clsv_responses',
+		array(
+			'survey_id'  => $survey_id,
+			'lang'       => $lang,
+			'created_at' => current_time( 'mysql', true ),
+		),
+		array( '%d', '%s', '%s' )
+	);
+	if ( ! $ok ) {
+		return new WP_Error( 'clsv_db', __( 'Errore nel salvataggio.', 'clidante-surveys' ), array( 'status' => 500 ) );
+	}
+	$response_id = (int) $wpdb->insert_id;
+
+	foreach ( $rows as $r ) {
+		$wpdb->insert(
+			$wpdb->prefix . 'clsv_answers',
+			array(
+				'response_id'  => $response_id,
+				'question_key' => $r[0],
+				'value_num'    => $r[1],
+				'value_text'   => $r[2],
+			),
+			array( '%d', '%s', null === $r[1] ? '%s' : '%d', null === $r[2] ? '%s' : '%s' )
+		);
+	}
+
+	return new WP_REST_Response( array( 'ok' => true ), 200 );
+}
