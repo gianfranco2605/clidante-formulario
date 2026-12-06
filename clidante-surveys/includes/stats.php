@@ -100,11 +100,100 @@ function clsv_compute_stats( $f ) {
 	return array( 'total' => $total, 'q' => $stats );
 }
 
-function clsv_bar( $label, $count, $base ) {
+function clsv_bar( $label, $count, $base, $class = '' ) {
 	$pct = $base ? round( 100 * $count / $base ) : 0;
-	return '<div class="clsv-s-row"><span class="clsv-s-lab">' . esc_html( $label ) . '</span>'
-		. '<span class="clsv-s-bar"><span style="width:' . (int) $pct . '%"></span></span>'
+	return '<div class="clsv-s-row' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '"><span class="clsv-s-lab">' . esc_html( $label ) . '</span>'
+		. '<span class="clsv-s-bar"><span style="width:' . (int) min( 100, $pct ) . '%"></span></span>'
 		. '<span class="clsv-s-num">' . esc_html( number_format_i18n( $count ) . ' (' . $pct . '%)' ) . '</span></div>';
+}
+
+/**
+ * Percorso degli studenti: quante volte è stato raggiunto ogni passo, nel periodo scelto.
+ * Non si filtra per lingua: lo studente può cambiarla a metà, e la lingua non viene salvata.
+ * Restituisce array( evento => totale ), es. array( 'view' => 40, 'start' => 35, 'p2' => 30 ).
+ */
+function clsv_compute_visits( $f ) {
+	global $wpdb;
+	$t   = $wpdb->prefix . 'clsv_visits';
+	$sql = $wpdb->prepare( "SELECT event, SUM(hits) AS n FROM {$t} WHERE survey_id = %d", $f['survey'] ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	if ( $f['from'] ) {
+		$sql .= $wpdb->prepare( ' AND day >= %s', $f['from'] );
+	}
+	if ( $f['to'] ) {
+		$sql .= $wpdb->prepare( ' AND day <= %s', $f['to'] );
+	}
+	$out = array();
+	foreach ( (array) $wpdb->get_results( $sql . ' GROUP BY event', ARRAY_A ) as $row ) { // phpcs:ignore -- preparato sopra
+		$out[ $row['event'] ] = (int) $row['n'];
+	}
+	return $out;
+}
+
+/**
+ * Riquadro "Percorso degli studenti": da "hanno aperto" a "hanno inviato",
+ * con il punto in cui si perdono più studenti.
+ */
+function clsv_funnel_html( $visits, $sent, $steps, $lang_filter = false ) {
+	$views = isset( $visits['view'] ) ? $visits['view'] : 0;
+	$html  = '<h2 class="clsv-s-section">' . esc_html__( 'Percorso degli studenti', 'clidante-surveys' ) . '</h2>';
+	if ( $lang_filter ) {
+		$html .= '<p class="description">' . esc_html__( 'Il percorso mostra sempre tutte le lingue: il filtro «Lingua» vale per le risposte qui sotto.', 'clidante-surveys' ) . '</p>';
+	}
+	if ( ! $views ) {
+		return $html . '<p class="description">' . esc_html__( 'Nessuna visita registrata per questi filtri. I numeri compaiono qui quando gli studenti aprono il link.', 'clidante-surveys' ) . '</p>';
+	}
+
+	$rows   = array();
+	$rows[] = array( __( 'Hanno aperto il questionario', 'clidante-surveys' ), $views );
+	$rows[] = array( __( 'Hanno iniziato a rispondere', 'clidante-surveys' ), isset( $visits['start'] ) ? $visits['start'] : 0 );
+	foreach ( $steps as $i => $step ) {
+		if ( 0 === $i ) {
+			continue;
+		}
+		$n     = $i + 1;
+		$title = clsv_label( $step['section'], 'it' );
+		$label = '' !== $title
+			/* translators: 1: numero della parte, 2: titolo della sezione */
+			? sprintf( __( 'Arrivati alla parte %1$d · %2$s', 'clidante-surveys' ), $n, $title )
+			/* translators: %d: numero della parte */
+			: sprintf( __( 'Arrivati alla parte %d', 'clidante-surveys' ), $n );
+		$rows[] = array( $label, isset( $visits[ 'p' . $n ] ) ? $visits[ 'p' . $n ] : 0 );
+	}
+	$rows[] = array( __( 'Hanno inviato', 'clidante-surveys' ), $sent );
+
+	// Il calo più grande fra due passi consecutivi.
+	$worst = 0;
+	$loss  = 0;
+	for ( $i = 1, $c = count( $rows ); $i < $c; $i++ ) {
+		$d = $rows[ $i - 1 ][1] - $rows[ $i ][1];
+		if ( $d > $loss ) {
+			$loss  = $d;
+			$worst = $i;
+		}
+	}
+
+	$html .= '<div class="clsv-s-card clsv-s-funnel">';
+	foreach ( $rows as $i => $row ) {
+		$html .= clsv_bar( $row[0], $row[1], $views, $i === $worst && $loss ? 'is-drop' : '' );
+	}
+	if ( $loss ) {
+		$html .= '<p class="clsv-s-drop">' . esc_html(
+			sprintf(
+				/* translators: 1: passo, 2: numero di studenti persi */
+				_n( 'Il calo più grande è prima di «%1$s»: %2$s studente in meno.', 'Il calo più grande è prima di «%1$s»: %2$s studenti in meno.', $loss, 'clidante-surveys' ),
+				$rows[ $worst ][0],
+				number_format_i18n( $loss )
+			)
+		) . '</p>';
+	}
+	$since  = (string) get_option( 'clsv_visits_since' );
+	$html  .= '<p class="description">';
+	if ( $since ) {
+		/* translators: %s: data */
+		$html .= esc_html( sprintf( __( 'Visite contate dal %s.', 'clidante-surveys' ), mysql2date( 'd/m/Y', $since ) ) ) . ' ';
+	}
+	$html .= esc_html__( 'Conteggi anonimi: il sito sa solo quante volte è stato raggiunto ogni passo, non chi è lo studente. Contano anche le prove fatte prima di mandare il link: per vedere solo gli studenti, scegli le date dal giorno in cui l’hai mandato.', 'clidante-surveys' ) . '</p>';
+	return $html . '</div>';
 }
 
 function clsv_stats_page() {
@@ -178,10 +267,27 @@ function clsv_stats_page() {
 			$all_n   += array_sum( $data['q'][ $q['key'] ]['dist'] );
 		}
 	}
+	// Percorso e completamento: tutte le lingue (vedi clsv_compute_visits()) e solo
+	// gli invii arrivati da quando si contano le visite, così i numeri si confrontano.
+	$visits = clsv_compute_visits( $f );
+	$views  = isset( $visits['view'] ) ? $visits['view'] : 0;
+	$since  = (string) get_option( 'clsv_visits_since' );
+	$fv     = array_merge( $f, array( 'lang' => '' ) );
+	if ( $since && ( '' === $fv['from'] || $fv['from'] < $since ) ) {
+		$fv['from'] = $since;
+	}
+	$sent = $data['total'];
+	if ( $fv !== $f ) {
+		global $wpdb;
+		$sent = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}clsv_responses r WHERE " . clsv_stats_where( $fv ) ); // phpcs:ignore -- preparato in clsv_stats_where()
+	}
 	echo '<div class="clsv-s-kpis">';
 	echo '<div class="clsv-s-kpi"><b>' . esc_html( number_format_i18n( $data['total'] ) ) . '</b><span>' . esc_html__( 'Questionari compilati', 'clidante-surveys' ) . '</span></div>';
 	echo '<div class="clsv-s-kpi"><b>' . ( $all_n ? esc_html( number_format_i18n( $all_sum / $all_n, 2 ) ) : '—' ) . '</b><span>' . esc_html__( 'Media di tutte le valutazioni (1-5)', 'clidante-surveys' ) . '</span></div>';
+	echo '<div class="clsv-s-kpi"><b>' . ( $views ? esc_html( min( 100, round( 100 * $sent / $views ) ) . '%' ) : '—' ) . '</b><span>' . ( $f['lang'] ? esc_html__( 'Completamento, tutte le lingue (inviati su aperti)', 'clidante-surveys' ) : esc_html__( 'Completamento (inviati su aperti)', 'clidante-surveys' ) ) . '</span></div>';
 	echo '</div>';
+
+	echo clsv_funnel_html( $visits, $sent, clsv_survey_steps( $questions ), (bool) $f['lang'] ); // phpcs:ignore -- già escapato
 
 	if ( ! $data['total'] ) {
 		echo '<p>' . esc_html__( 'Nessuna risposta per questi filtri.', 'clidante-surveys' ) . '</p></div>';

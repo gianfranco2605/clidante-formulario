@@ -11,6 +11,7 @@ L'insegnante crea e modifica i questionari dalla bacheca, gli studenti li compil
 - **4 lingue** (IT/EN/FR/DE) per ogni domanda; lo studente sceglie la lingua nel modulo e il builder segnala le traduzioni mancanti.
 - **Link per gli studenti**: ogni questionario ha il suo link, senza dover creare pagine.
 - **Statistiche**: media e distribuzione per domanda, percentuali, commenti, filtri per periodo e lingua, stampa.
+- **Percorso degli studenti**: quanti aprono il link, iniziano, arrivano a ogni parte e inviano, con il tasso di completamento e il punto in cui si perdono più studenti. Solo contatori anonimi per giorno: niente cookie, IP o identificativi (un segno nella sessione della scheda evita di contare due volte chi ricarica la pagina).
 - **Export CSV** pronto per Excel (UTF-8, separatore `;`, protezione dalle formule).
 - **Ruolo "Insegnante questionari"**: gestisce solo i questionari, non il resto del sito. Entra in bacheca anche con WooCommerce attivo (che normalmente la blocca a chi non scrive articoli) e, per i nuovi utenti, la bacheca è in italiano.
 - **Si adatta al tema**: i controlli del modulo non prendono gli stili globali di tema ed Elementor; colori modificabili con le variabili CSS `--clsv-accent` e `--clsv-selected`.
@@ -39,4 +40,4 @@ Provato anche su una copia completa del sito della scuola, con PHP 8.2 e MySQL 8
 Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
 
 ## Stato
-Versione 0.5.0, in sviluppo. Da fare: revisione dei testi FR/DE; prova con LiteSpeed Cache, Complianz e Solid Security attivi (spenti nella copia usata per i test).
+Versione 0.6.0, in sviluppo. Da fare: revisione dei testi FR/DE; prova con LiteSpeed Cache, Complianz e Solid Security attivi (spenti nella copia usata per i test).

@@ -15,6 +15,15 @@ add_action(
 				'permission_callback' => '__return_true',
 			)
 		);
+		register_rest_route(
+			'clidante-surveys/v1',
+			'/step',
+			array(
+				'methods'             => 'POST',
+				'callback'            => 'clsv_rest_step',
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 );
 
@@ -23,18 +32,66 @@ add_action(
  * Soglia alta perché in una classe gli studenti condividono la stessa rete
  * e molti telefoni (es. iPhone aggiornati) hanno lo stesso identico user-agent.
  * La protezione principale contro lo spam è Turnstile.
+ *
+ * @param string $bucket  Contatore separato per tipo di richiesta.
+ * @param string $filter  Filtro per cambiare la soglia.
+ * @param int    $default Richieste ammesse all'ora.
  */
-function clsv_rate_limited() {
+function clsv_rate_limited( $bucket = 'rl', $filter = 'clsv_rate_limit', $default = 60 ) {
 	$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
 	$ua    = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
-	$key   = 'clsv_rl_' . substr( hash_hmac( 'sha256', $ip . '|' . $ua, wp_salt( 'auth' ) ), 0, 32 );
+	$key   = 'clsv_' . $bucket . '_' . substr( hash_hmac( 'sha256', $ip . '|' . $ua, wp_salt( 'auth' ) ), 0, 32 );
 	$hits  = (int) get_transient( $key );
-	$limit = (int) apply_filters( 'clsv_rate_limit', 60 );
+	$limit = (int) apply_filters( $filter, $default );
 	if ( $limit > 0 && $hits >= $limit ) {
 		return true;
 	}
 	set_transient( $key, $hits + 1, HOUR_IN_SECONDS );
 	return false;
+}
+
+/**
+ * Percorso degli studenti: +1 al contatore del giorno per un passo del modulo.
+ * Passi ammessi: "view" (aperto), "start" (prima risposta), "p2"…"pN" (parte raggiunta).
+ * Si salvano solo questionario, giorno e passo: nessun dato sulla persona.
+ */
+function clsv_rest_step( WP_REST_Request $request ) {
+	global $wpdb;
+	$done = new WP_REST_Response( null, 204 );
+
+	// Dopo un aggiornamento la tabella nasce alla prima apertura della bacheca: fino ad allora non si conta.
+	if ( get_option( 'clsv_db_version' ) !== CLSV_VERSION ) {
+		return $done;
+	}
+	if ( clsv_rate_limited( 'tr', 'clsv_track_limit', 300 ) ) {
+		return $done;
+	}
+
+	$survey_id = (int) $request->get_param( 'survey_id' );
+	$survey    = $survey_id ? get_post( $survey_id ) : null;
+	if ( ! $survey || 'clsv_survey' !== $survey->post_type || 'publish' !== $survey->post_status ) {
+		return $done;
+	}
+
+	$event = sanitize_key( (string) $request->get_param( 'event' ) );
+	if ( 'view' !== $event && 'start' !== $event ) {
+		$parts = count( clsv_survey_steps( clsv_get_questions( $survey_id ) ) );
+		if ( ! preg_match( '/^p(\d{1,2})$/', $event, $m ) || (int) $m[1] < 2 || (int) $m[1] > $parts ) {
+			return $done;
+		}
+		$event = 'p' . (int) $m[1];
+	}
+
+	$table = $wpdb->prefix . 'clsv_visits';
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->prepare(
+			"INSERT INTO {$table} (survey_id, day, event, hits) VALUES (%d, %s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$survey_id,
+			current_time( 'Y-m-d' ),
+			$event
+		)
+	);
+	return $done;
 }
 
 function clsv_rest_submit( WP_REST_Request $request ) {

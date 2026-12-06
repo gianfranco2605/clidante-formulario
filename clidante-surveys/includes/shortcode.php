@@ -105,6 +105,9 @@ function clsv_shortcode( $atts ) {
 		'CLSV',
 		array(
 			'endpoint' => esc_url_raw( rest_url( 'clidante-surveys/v1/submit' ) ),
+			// Percorso degli studenti (conteggio anonimo dei passi). Nome neutro: gli
+			// ad-blocker bloccano spesso gli indirizzi con "track".
+			'step'     => esc_url_raw( rest_url( 'clidante-surveys/v1/step' ) ),
 			'i18n'     => array(
 				'thanks'  => array(
 					'it' => 'Grazie! Le tue risposte sono state inviate.',
@@ -165,18 +168,7 @@ function clsv_shortcode( $atts ) {
 	$minutes = clsv_estimated_minutes( $questions );
 
 	// Ogni sezione è una pagina del modulo: lo studente vede una sezione alla volta.
-	$steps = array();
-	foreach ( $questions as $q ) {
-		$last = count( $steps ) - 1;
-		if ( $last < 0 || $steps[ $last ]['section'] !== $q['section'] ) {
-			$steps[] = array(
-				'section'   => $q['section'],
-				'questions' => array(),
-			);
-			++$last;
-		}
-		$steps[ $last ]['questions'][] = $q;
-	}
+	$steps = clsv_survey_steps( $questions );
 	$multi = count( $steps ) > 1;
 
 	ob_start();

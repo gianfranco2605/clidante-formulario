@@ -11,6 +11,12 @@
 .clsv-s-bar { background: #f0f0f1; border-radius: 3px; height: 14px; overflow: hidden; }
 .clsv-s-bar span { display: block; height: 100%; background: #2271b1; }
 .clsv-s-num { text-align: right; font-variant-numeric: tabular-nums; }
+/* Percorso degli studenti */
+.clsv-s-funnel .clsv-s-row { grid-template-columns: minmax(220px, 360px) 1fr 110px; }
+.clsv-s-funnel .clsv-s-bar span { background: #1f3a5f; }
+.clsv-s-funnel .is-drop .clsv-s-lab { color: #b32d2e; font-weight: 600; }
+.clsv-s-funnel .is-drop .clsv-s-bar span { background: #b32d2e; }
+.clsv-s-drop { margin: 10px 0 4px; color: #b32d2e; font-weight: 600; }
 .clsv-s-texts { margin: 8px 0 0; max-height: 260px; overflow: auto; }
 .clsv-s-texts li { border-bottom: 1px solid #f0f0f1; padding: 4px 0; }
 .clsv-s-texts span { color: #787c82; margin-right: 6px; }

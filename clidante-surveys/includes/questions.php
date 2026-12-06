@@ -136,6 +136,26 @@ function clsv_save_questions( $survey_id, $questions ) {
 }
 
 /**
+ * Domande raggruppate in parti: ogni sezione è una pagina del modulo.
+ * Restituisce un elenco di array( 'section' => labels, 'questions' => array ).
+ */
+function clsv_survey_steps( $questions ) {
+	$steps = array();
+	foreach ( (array) $questions as $q ) {
+		$last = count( $steps ) - 1;
+		if ( $last < 0 || $steps[ $last ]['section'] !== $q['section'] ) {
+			$steps[] = array(
+				'section'   => $q['section'],
+				'questions' => array(),
+			);
+			++$last;
+		}
+		$steps[ $last ]['questions'][] = $q;
+	}
+	return $steps;
+}
+
+/**
  * Tempo stimato per compilare il questionario, in minuti (almeno 1).
  * Secondi medi per tipo di domanda, con le domande facoltative incluse:
  * meglio una stima onesta che una promessa che lo studente scopre falsa.

@@ -34,6 +34,20 @@ function clsv_activate() {
 		KEY question_key (question_key)
 	) {$charset};" );
 
+	// Percorso degli studenti: solo contatori per giorno (quanti hanno aperto,
+	// iniziato, raggiunto ogni parte). Nessun identificativo, IP, cookie o lingua.
+	$visits = $wpdb->prefix . 'clsv_visits';
+	dbDelta( "CREATE TABLE {$visits} (
+		survey_id BIGINT UNSIGNED NOT NULL,
+		day DATE NOT NULL,
+		event VARCHAR(16) NOT NULL,
+		hits INT UNSIGNED NOT NULL DEFAULT 0,
+		PRIMARY KEY  (survey_id,day,event)
+	) {$charset};" );
+	if ( ! get_option( 'clsv_visits_since' ) ) {
+		update_option( 'clsv_visits_since', current_time( 'Y-m-d' ), false );
+	}
+
 	clsv_install_roles();
 	update_option( 'clsv_db_version', CLSV_VERSION );
 }

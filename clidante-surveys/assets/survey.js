@@ -51,6 +51,26 @@
 			if (!done.hidden) { done.textContent = t('thanks'); }
 		}
 
+		// Percorso degli studenti (anonimo): solo "questo passo è stato raggiunto".
+		// Un segno nella sessione della scheda evita di contare due volte lo stesso passo
+		// se la pagina viene ricaricata; non lascia nulla dopo la chiusura della scheda.
+		var counted = {};
+		function hit(event) {
+			if (!CLSV.step || finished) { return; }
+			var mark = 'clsv_seen_' + id + '_' + event;
+			if (counted[mark]) { return; }
+			counted[mark] = true;
+			try {
+				if (window.sessionStorage.getItem(mark)) { return; }
+				window.sessionStorage.setItem(mark, '1');
+			} catch (e) { /* sessione non disponibile: si conta lo stesso */ }
+			var body = new URLSearchParams();
+			body.append('survey_id', id);
+			body.append('event', event);
+			if (navigator.sendBeacon && navigator.sendBeacon(CLSV.step, body)) { return; }
+			if (window.fetch) { fetch(CLSV.step, { method: 'POST', body: body, keepalive: true }).catch(function () {}); }
+		}
+
 		function scrollTo(el, block) {
 			if (el.scrollIntoView) { el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: block }); }
 		}
@@ -149,6 +169,8 @@
 				}
 				show(current + 1, true);
 				remember(false);
+				hit('start'); // chi va avanti ha iniziato, anche senza rispondere (domande facoltative)
+				hit('p' + (current + 1));
 			});
 
 			prev.addEventListener('click', function () {
@@ -168,11 +190,12 @@
 			});
 		}
 		refreshTexts();
-		if (saved) { showDone(); }
+		if (saved) { showDone(); } else { hit('view'); }
 
 		// Appena si risponde, la domanda non è più segnata in rosso.
 		function clearError(e) {
 			var q = e.target.closest ? e.target.closest('.clsv-q') : null;
+			if (q) { hit('start'); }
 			if (q && q.classList.contains('has-error') && readValue(q) !== null) { q.classList.remove('has-error'); }
 		}
 		form.addEventListener('change', clearError);
