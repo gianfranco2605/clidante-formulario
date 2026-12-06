@@ -51,6 +51,10 @@ function clsv_rest_submit( WP_REST_Request $request ) {
 		return new WP_Error( 'clsv_rate', __( 'Troppi invii, riprova più tardi.', 'clidante-surveys' ), array( 'status' => 429 ) );
 	}
 
+	if ( ! clsv_turnstile_verify( isset( $params['turnstile'] ) ? $params['turnstile'] : '' ) ) {
+		return new WP_Error( 'clsv_turnstile', __( 'Verifica anti-spam non riuscita, riprova.', 'clidante-surveys' ), array( 'status' => 403 ) );
+	}
+
 	$survey_id = isset( $params['survey_id'] ) ? (int) $params['survey_id'] : 0;
 	$survey    = $survey_id ? get_post( $survey_id ) : null;
 	if ( ! $survey || 'clsv_survey' !== $survey->post_type || 'publish' !== $survey->post_status ) {

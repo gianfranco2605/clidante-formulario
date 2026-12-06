@@ -93,6 +93,13 @@ function clsv_shortcode( $atts ) {
 
 	wp_enqueue_style( 'clsv-survey', CLSV_URL . 'assets/survey.css', array(), CLSV_VERSION );
 	wp_enqueue_script( 'clsv-survey', CLSV_URL . 'assets/survey.js', array(), CLSV_VERSION, true );
+
+	// Stesso handle e URL di Contact Form 7: lo script Cloudflare si carica una sola volta.
+	$ts = clsv_turnstile_keys();
+	if ( $ts['sitekey'] ) {
+		wp_enqueue_script( 'cloudflare-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, array( 'strategy' => 'async' ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+	}
+
 	wp_localize_script(
 		'clsv-survey',
 		'CLSV',
@@ -122,6 +129,12 @@ function clsv_shortcode( $atts ) {
 					'en' => 'Submit',
 					'fr' => 'Envoyer',
 					'de' => 'Senden',
+				),
+				'wait'    => array(
+					'it' => 'Attendi qualche secondo: è in corso la verifica anti-spam.',
+					'en' => 'Please wait a few seconds: the anti-spam check is running.',
+					'fr' => 'Veuillez patienter quelques secondes : la vérification anti-spam est en cours.',
+					'de' => 'Bitte warten Sie einige Sekunden: Die Spam-Prüfung läuft.',
 				),
 			),
 		)
@@ -205,6 +218,9 @@ function clsv_shortcode( $atts ) {
 				</fieldset>
 			<?php endforeach; ?>
 
+			<?php if ( $ts['sitekey'] ) : ?>
+				<div class="cf-turnstile clsv-turnstile" data-sitekey="<?php echo esc_attr( $ts['sitekey'] ); ?>" data-action="clsv-submit" data-language="auto"></div>
+			<?php endif; ?>
 			<p class="clsv-msg" role="alert" hidden></p>
 			<button type="submit" class="clsv-submit"></button>
 		</form>

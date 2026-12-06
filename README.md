@@ -11,7 +11,8 @@ L'insegnante crea e modifica i questionari dalla bacheca, gli studenti li compil
 - **Statistiche**: media e distribuzione per domanda, percentuali, commenti, filtri per periodo e lingua, stampa.
 - **Export CSV** pronto per Excel (UTF-8, separatore `;`, protezione dalle formule).
 - **Ruolo "Insegnante questionari"**: gestisce solo i questionari, non il resto del sito.
-- **Privacy**: risposte anonime, nessun IP salvato, pagina non indicizzata e fuori dalla cache.
+- **Anti-spam**: honeypot, limite di invii e Cloudflare Turnstile. Se Contact Form 7 ha già le chiavi Turnstile, il plugin le riusa; altrimenti si inseriscono in **Questionari → Impostazioni**.
+- **Privacy**: risposte anonime, nessun IP salvato (nemmeno verso Cloudflare), pagina non indicizzata e fuori dalla cache. Con Turnstile attivo il browser dello studente contatta Cloudflare, da indicare nella privacy policy del sito.
 - **Modello Md-10.1** già pronto (34 campi), vedi `docs/questionario-md-10-1.md`.
 
 ## Installazione
@@ -28,4 +29,4 @@ WordPress 6.0+, PHP 8.0+ (testato su PHP 8.2 e WordPress 6.9).
 Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
 
 ## Stato
-Versione 0.2.0, in sviluppo. Da fare: Cloudflare Turnstile, guida per l'insegnante, revisione dei testi FR/DE.
+Versione 0.3.0, in sviluppo. Da fare: guida per l'insegnante, revisione dei testi FR/DE, prova sulla copia completa del sito (WPML, Elementor).

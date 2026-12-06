@@ -10,6 +10,7 @@ npx @wp-playground/cli@latest server --php=8.2 --wp=6.9 --port=9400 --login --mo
 
 Poi apri http://127.0.0.1:9400.
 
-- `blueprint.json` attiva il plugin, crea il questionario Md-10.1 pubblicato, la pagina `/questionario/` e un utente di prova con ruolo "Insegnante questionari".
-- Admin: accesso automatico.
-- Utente di prova: `insegnante` / `clidante-test-locale`. Esiste solo in questo sito di test usa e getta, mai in produzione.
+- `blueprint.json` installa Contact Form 7 6.1.5 (stessa versione della produzione) con le chiavi Turnstile di test di Cloudflare, attiva il plugin, crea il questionario Md-10.1 pubblicato, la pagina `/questionario/` e un utente di prova con ruolo "Insegnante questionari".
+- Admin: accesso automatico al primo avvio; altrimenti `admin` / `clidante-test-locale`.
+- Utente di prova: `insegnante` / `clidante-test-locale`.
+- Queste password esistono solo in questo sito di test usa e getta, mai in produzione.

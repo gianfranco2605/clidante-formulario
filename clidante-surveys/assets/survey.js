@@ -73,6 +73,16 @@
 				return;
 			}
 
+			// Cloudflare Turnstile (se attivo): serve il token prima di inviare.
+			var widget = form.querySelector('.clsv-turnstile');
+			var tokenField = form.querySelector('[name="cf-turnstile-response"]');
+			var token = tokenField ? tokenField.value : '';
+			if (widget && !token) {
+				msg.textContent = t('wait');
+				msg.hidden = false;
+				return;
+			}
+
 			submit.disabled = true;
 			fetch(CLSV.endpoint, {
 				method: 'POST',
@@ -81,6 +91,7 @@
 					survey_id: parseInt(id, 10),
 					lang: root.getAttribute('data-lang'),
 					website: form.querySelector('[name="website"]').value,
+					turnstile: token,
 					answers: answers
 				})
 			}).then(function (r) {
@@ -93,6 +104,8 @@
 				msg.textContent = t('error');
 				msg.hidden = false;
 				submit.disabled = false;
+				// Il token Turnstile vale una sola volta: ne serve uno nuovo.
+				if (widget && window.turnstile) { window.turnstile.reset(widget); }
 			});
 		});
 	}
