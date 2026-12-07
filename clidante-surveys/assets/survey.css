@@ -5,54 +5,79 @@
  * I colori si possono cambiare da CSS sovrascrivendo le variabili su .clsv.
  */
 .clsv {
-	--clsv-accent: #e40613;      /* pulsante Invia e lingua attiva (rosso del sito) */
-	--clsv-selected: #18181b;    /* risposta scelta */
-	--clsv-border: #c4ccd8;
-	--clsv-error: #c0392b;
-	--clsv-text: #18181b;
+	--clsv-accent: #e40613;        /* rosso del sito: avanzamento, pulsanti, numeri delle domande */
+	--clsv-selected: var(--clsv-accent); /* risposta scelta */
+	--clsv-ink: #18181b;
+	--clsv-muted: #5f6670;
+	--clsv-border: #8a919e;        /* bordo dei controlli (contrasto 3:1 sul bianco) */
+	--clsv-line: #e6e7ea;          /* filetti e tratti vuoti */
+	--clsv-error: #b3261e;
+	--clsv-error-bg: #fdf0ef;
+	--clsv-bg: #fff;               /* sfondo della pagina: serve alla barra dei pulsanti */
+	--clsv-ctl: 36px;              /* rientro dei controlli: allineati al testo della domanda */
+	--clsv-num: 36px;              /* larghezza della colonna dei numeri */
 	max-width: 760px;
 	margin: 0 auto;
 	font-family: inherit;
+	color: var(--clsv-ink);
 }
 
 /* Lingue */
-.clsv-langs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.clsv-langs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 /* Le regole :hover/:focus cambiano solo i colori: mai le dimensioni (altrimenti il pulsante "balla"). */
 .clsv button.clsv-lang.clsv-lang {
-	background: #fff; color: var(--clsv-text); border: 1px solid var(--clsv-border); border-radius: 999px;
-	padding: 6px 14px; margin: 0; width: auto; min-height: 0; font: inherit; font-size: 14px; font-weight: 500;
+	background: #fff; color: var(--clsv-ink); border: 1px solid var(--clsv-border); border-radius: 999px;
+	padding: 5px 13px; margin: 0; width: auto; min-height: 0; font: inherit; font-size: 14px; font-weight: 500;
 	line-height: 1.3; text-transform: none; letter-spacing: normal; box-shadow: none; cursor: pointer;
 	transition: color .15s, border-color .15s, background-color .15s;
 }
-.clsv button.clsv-lang.clsv-lang:focus { background: #fff; color: var(--clsv-text); border-color: var(--clsv-border); box-shadow: none; }
-.clsv button.clsv-lang.clsv-lang:hover { background: #fff; border-color: var(--clsv-accent); color: var(--clsv-accent); box-shadow: none; }
+.clsv button.clsv-lang.clsv-lang:focus { background: #fff; color: var(--clsv-ink); border-color: var(--clsv-border); box-shadow: none; }
+.clsv button.clsv-lang.clsv-lang:hover { background: #fff; border-color: var(--clsv-ink); color: var(--clsv-ink); box-shadow: none; }
 .clsv button.clsv-lang.clsv-lang.is-active,
-.clsv button.clsv-lang.clsv-lang.is-active:hover { background: var(--clsv-accent); color: #fff; border-color: var(--clsv-accent); }
-.clsv button.clsv-lang.clsv-lang:focus-visible { outline: 2px solid var(--clsv-text); outline-offset: 2px; }
+.clsv button.clsv-lang.clsv-lang.is-active:hover { background: var(--clsv-ink); color: #fff; border-color: var(--clsv-ink); }
+.clsv button.clsv-lang.clsv-lang:focus-visible { outline: 2px solid var(--clsv-accent); outline-offset: 2px; }
 
 /* Gli elementi nascosti dallo script restano nascosti anche se il tema dà loro un display. */
 .clsv [hidden] { display: none !important; }
 
-/* Tempo stimato */
-.clsv-intro { display: flex; align-items: center; gap: 6px; margin: -4px 0 18px; color: #5b6472; font-size: 15px; }
+/* Titolo e tempo stimato */
+.clsv h2.clsv-title.clsv-title {
+	margin: 20px 0 8px; padding: 0; font-size: clamp(26px, 4.4vw, 36px); line-height: 1.15; font-weight: 600;
+	letter-spacing: -.015em; text-transform: none; color: var(--clsv-ink); text-wrap: balance;
+}
+.clsv p.clsv-intro { display: flex; align-items: center; gap: 6px; margin: 0 0 30px; padding: 0; color: var(--clsv-muted); font-size: 15px; }
 .clsv-clock { flex: none; }
 
-/* Avanzamento (una sezione per pagina) */
+/* Avanzamento: un tratto per ogni sezione, pieno per quelle raggiunte */
 .clsv-form { scroll-margin-top: 120px; } /* spazio per l'intestazione fissa del sito */
-.clsv-progress { margin: 0 0 4px; }
-.clsv-progress-text { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #5b6472; }
-.clsv-progress-bar { height: 6px; border-radius: 999px; background: #e6eaf0; overflow: hidden; }
-.clsv-progress-bar span { display: block; height: 100%; width: 0; background: var(--clsv-accent); border-radius: inherit; transition: width .3s ease; }
+.clsv-progress { display: flex; align-items: center; gap: 14px; margin: 0; }
+.clsv-progress-bar { flex: 1; display: flex; gap: 6px; }
+.clsv-progress-bar i { flex: 1; height: 5px; border-radius: 999px; background: var(--clsv-line); transition: background-color .25s; }
+.clsv-progress-bar i.is-done { background: var(--clsv-accent); }
+.clsv p.clsv-progress-text { margin: 0; padding: 0; font-size: 13px; font-weight: 500; color: var(--clsv-muted); white-space: nowrap; }
 .clsv-step:focus { outline: none; }
-.clsv-progress + .clsv-step > .clsv-section:first-child { margin-top: 20px; }
 
-/* Sezioni e domande */
-.clsv-section { margin: 28px 0 8px; font-size: 1.25em; font-weight: 700; }
-.clsv-q { border: 1px solid #e1e6ee; border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; background: #fafbfd; min-width: 0; }
-/* Il titolo della domanda sta dentro il riquadro, anche se va a capo. */
-.clsv-q legend { float: left; width: 100%; padding: 0; margin: 0 0 10px; font-weight: 600; line-height: 1.35; color: var(--clsv-text); }
-.clsv-q legend + * { clear: both; }
-.clsv-q.has-error { border-color: var(--clsv-error); background: #fff6f5; }
+/* Sezioni e domande: niente riquadri, solo filetti */
+.clsv h3.clsv-section.clsv-section {
+	margin: 26px 0 8px; padding: 0; font-size: 22px; line-height: 1.25; font-weight: 600;
+	letter-spacing: -.01em; text-transform: none; color: var(--clsv-ink);
+}
+.clsv fieldset.clsv-q {
+	border: 0; border-top: 1px solid var(--clsv-line); border-radius: 0; background: transparent;
+	margin: 0; padding: 22px 0 24px; min-width: 0;
+}
+/* Il numero sta in una colonna a sinistra; il testo, andando a capo, resta allineato. */
+.clsv fieldset.clsv-q legend {
+	float: left; width: 100%; box-sizing: border-box; padding: 0 0 0 var(--clsv-num); margin: 0 0 14px;
+	text-indent: calc(-1 * var(--clsv-num)); font-size: 17px; font-weight: 500; line-height: 1.45; color: var(--clsv-ink);
+}
+.clsv fieldset.clsv-q legend + * { clear: both; }
+.clsv-num { display: inline-block; width: var(--clsv-num); text-indent: 0; font-weight: 600; color: var(--clsv-accent); font-variant-numeric: tabular-nums; }
+.clsv-req { margin-left: 3px; color: var(--clsv-accent); }
+.clsv fieldset.clsv-q.has-error { background: var(--clsv-error-bg); box-shadow: inset 4px 0 0 var(--clsv-error); padding-left: 14px; padding-right: 10px; }
+.clsv fieldset.clsv-q.has-error .clsv-num,
+.clsv fieldset.clsv-q.has-error .clsv-req { color: var(--clsv-error); }
+.clsv fieldset.clsv-q.has-error .clsv-box { border-color: var(--clsv-error); }
 
 /* Testi nelle 4 lingue: si vede solo quella scelta */
 .clsv .clsv-t { display: none; }
@@ -63,39 +88,80 @@
 .clsv[data-lang="it"] small.clsv-t[data-l="it"],
 .clsv[data-lang="en"] small.clsv-t[data-l="en"],
 .clsv[data-lang="fr"] small.clsv-t[data-l="fr"],
-.clsv[data-lang="de"] small.clsv-t[data-l="de"] { display: block; margin-top: 2px; }
+.clsv[data-lang="de"] small.clsv-t[data-l="de"] { display: block; }
 
-/* Scelte: caselle cliccabili */
-/* Cinque colonne sempre uguali, anche con etichette lunghe (es. tedesco). */
-.clsv-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.clsv-scale label { display: flex; margin: 0; }
-.clsv-scale .clsv-box { flex: 1; }
-.clsv-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.clsv-choices label { margin: 0; }
-.clsv label { cursor: pointer; }
+/* Controlli: sono tutte etichette cliccabili attorno a un input nascosto */
+.clsv label { cursor: pointer; margin: 0; }
 .clsv input[type="radio"], .clsv input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
-.clsv-box { display: block; text-align: center; border: 1px solid var(--clsv-border); background: #fff; color: var(--clsv-text); border-radius: 10px; padding: 8px 10px; line-height: 1.3; box-sizing: border-box; }
-.clsv-choices .clsv-box { min-width: 64px; padding: 10px 16px; }
-.clsv-box b { display: block; font-size: 1.1em; }
-.clsv-box small { display: none; font-size: 11px; opacity: .8; line-height: 1.2; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
-.clsv label:hover .clsv-box { border-color: var(--clsv-selected); }
-.clsv input:checked + .clsv-box { background: var(--clsv-selected); color: #fff; border-color: var(--clsv-selected); }
-.clsv input:focus-visible + .clsv-box { outline: 2px solid var(--clsv-accent); outline-offset: 2px; }
+.clsv-box {
+	display: block; box-sizing: border-box; text-align: center; background: #fff; color: var(--clsv-ink);
+	border: 1.5px solid var(--clsv-border); line-height: 1.3;
+	transition: background-color .15s, border-color .15s, color .15s;
+}
+.clsv label:hover .clsv-box { border-color: var(--clsv-ink); }
+.clsv input:checked + .clsv-box,
+.clsv label:hover input:checked + .clsv-box { background: var(--clsv-selected); color: #fff; border-color: var(--clsv-selected); }
+.clsv input:focus-visible + .clsv-box { outline: 2px solid var(--clsv-ink); outline-offset: 3px; }
+
+/* Scala 1-5: cinque cerchi su un filo che si colora fino al voto scelto.
+   Su schermo stretto restano sotto solo le parole dei due estremi e quella del voto scelto;
+   da 700px in su ci sono tutte e cinque, ognuna sotto il suo cerchio. */
+.clsv-scale {
+	position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+	max-width: 480px; margin-left: var(--clsv-ctl); padding-bottom: 30px;
+}
+.clsv-scale::before,
+.clsv-scale::after { content: ""; position: absolute; top: 22px; left: 10%; height: 2px; border-radius: 2px; }
+.clsv-scale::before { right: 10%; background: var(--clsv-line); }
+.clsv-scale::after { width: 0; background: var(--clsv-selected); transition: width .25s ease; }
+.clsv-scale:has(label:nth-child(2) input:checked)::after { width: 20%; }
+.clsv-scale:has(label:nth-child(3) input:checked)::after { width: 40%; }
+.clsv-scale:has(label:nth-child(4) input:checked)::after { width: 60%; }
+.clsv-scale:has(label:nth-child(5) input:checked)::after { width: 80%; }
+.clsv-scale label { display: flex; justify-content: center; }
+/* Il cerchio sta sopra il filo (z-index) ma non è "posizionato": le parole si ancorano alla scala. */
+.clsv-scale .clsv-box {
+	z-index: 1; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px;
+	padding: 0; border-radius: 50%; font-size: 17px; font-weight: 600;
+}
+.clsv-scale .clsv-box b { display: block; font-weight: inherit; }
+.clsv-scale small {
+	position: absolute; bottom: 0; white-space: nowrap; font-size: 13px; line-height: 1.3; font-weight: 500;
+	color: var(--clsv-muted); opacity: 0; pointer-events: none; transition: opacity .15s, color .15s;
+}
+.clsv-scale label:first-child small { left: calc(10% - 23px); }
+.clsv-scale label:last-child small { right: calc(10% - 23px); }
+.clsv-scale label:not(:first-child):not(:last-child) small { left: 50%; transform: translateX(-50%); }
+.clsv-scale label:first-child small,
+.clsv-scale label:last-child small,
+.clsv-scale input:checked + .clsv-box small { opacity: 1; }
+.clsv-scale input:checked + .clsv-box small { color: var(--clsv-selected); font-weight: 600; }
+
+/* Sì/No e scelte: pastiglie */
+.clsv-choices { display: flex; flex-wrap: wrap; gap: 10px; margin-left: var(--clsv-ctl); }
+.clsv-choices .clsv-box { min-width: 64px; padding: 10px 22px; border-radius: 999px; font-size: 16px; font-weight: 500; }
+/* Più risposte possibili: la spunta dice che si possono scegliere più voci. */
+.clsv input[type="checkbox"]:checked + .clsv-box::before { content: "\2713"; content: "\2713" / ""; margin-right: 8px; font-weight: 700; }
 
 /* Campi di testo */
 .clsv .clsv-q input.clsv-input.clsv-input,
 .clsv .clsv-form .clsv-q textarea {
-	display: block; width: 100%; box-sizing: border-box; background: #fff; color: var(--clsv-text);
-	border: 1px solid var(--clsv-border); border-radius: 10px; padding: 10px 12px; margin: 0;
+	display: block; width: calc(100% - var(--clsv-ctl)); box-sizing: border-box; background: #fff; color: var(--clsv-ink);
+	border: 1.5px solid var(--clsv-border); border-radius: 12px; padding: 11px 14px; margin: 0 0 0 var(--clsv-ctl);
 	font: inherit; font-size: 16px; line-height: 1.4; box-shadow: none; height: auto; min-height: 0;
 }
-.clsv .clsv-form .clsv-q textarea { min-height: 90px; resize: vertical; }
+.clsv .clsv-form .clsv-q textarea { min-height: 96px; resize: vertical; }
 .clsv .clsv-q input.clsv-input.clsv-input:focus,
-.clsv .clsv-form .clsv-q textarea:focus { border-color: var(--clsv-selected); outline: 2px solid var(--clsv-selected); outline-offset: 0; }
+.clsv .clsv-form .clsv-q textarea:focus { border-color: var(--clsv-ink); outline: 2px solid var(--clsv-ink); outline-offset: 0; }
 
-/* Pulsanti: Indietro a sinistra, Avanti / Invia sempre a destra */
+/* Barra dei pulsanti: resta in basso mentre si scorrono le domande */
 .clsv-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.clsv-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+.clsv-nav {
+	position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+	gap: 10px 12px; margin-top: 0; padding: 14px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+	background: var(--clsv-bg); border-top: 1px solid var(--clsv-line);
+}
+.clsv p.clsv-msg { flex: 1 0 100%; margin: 0; padding: 0; color: var(--clsv-error); font-size: 15px; font-weight: 500; }
 .clsv button.clsv-submit.clsv-submit,
 .clsv button.clsv-next.clsv-next,
 .clsv button.clsv-prev.clsv-prev {
@@ -104,7 +170,7 @@
 }
 .clsv button.clsv-submit.clsv-submit,
 .clsv button.clsv-next.clsv-next {
-	background: var(--clsv-accent); color: #fff; border: 1px solid var(--clsv-accent); transition: filter .15s;
+	background: var(--clsv-accent); color: #fff; border: 1.5px solid var(--clsv-accent); transition: filter .15s;
 }
 .clsv button.clsv-submit.clsv-submit:hover,
 .clsv button.clsv-submit.clsv-submit:focus,
@@ -113,22 +179,60 @@
 .clsv button.clsv-submit.clsv-submit:hover,
 .clsv button.clsv-next.clsv-next:hover { filter: brightness(.9); }
 .clsv button.clsv-prev.clsv-prev {
-	margin-right: auto; padding: 12px 24px; background: #fff; color: var(--clsv-text); border: 1px solid var(--clsv-border);
+	margin-right: auto; padding: 12px 24px; font-weight: 500; background: #fff; color: var(--clsv-ink); border: 1.5px solid var(--clsv-border);
 	transition: border-color .15s;
 }
 .clsv button.clsv-prev.clsv-prev:hover,
-.clsv button.clsv-prev.clsv-prev:focus { background: #fff; color: var(--clsv-text); border-color: var(--clsv-text); box-shadow: none; }
-.clsv-nav button:focus-visible { outline: 2px solid var(--clsv-text); outline-offset: 2px; }
+.clsv button.clsv-prev.clsv-prev:focus { background: #fff; color: var(--clsv-ink); border-color: var(--clsv-ink); box-shadow: none; }
+.clsv-nav button:focus-visible { outline: 2px solid var(--clsv-ink); outline-offset: 2px; }
 .clsv button.clsv-submit.clsv-submit[disabled] { opacity: .6; cursor: wait; filter: none; }
-.clsv-msg { color: var(--clsv-error); font-weight: 500; }
-.clsv-done { font-size: 1.2em; font-weight: 600; }
 
-@media (max-width: 520px) {
-	.clsv-q { padding: 12px; }
-	.clsv-scale { gap: 4px; }
-	.clsv-scale .clsv-box { padding: 8px 2px; }
-	.clsv-box small { font-size: 10px; }
+/* Invio riuscito */
+.clsv .clsv-done { display: flex; align-items: center; gap: 16px; margin: 32px 0; font-size: 20px; font-weight: 600; line-height: 1.35; }
+.clsv .clsv-done::before {
+	content: ""; flex: none; width: 48px; height: 48px; border-radius: 50%; background-color: var(--clsv-accent);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+	background-position: center; background-repeat: no-repeat; background-size: 24px;
+}
+
+/* Schermi stretti: la parola del voto 2 o 4 sta sotto il suo cerchio; accanto, l'estremo vicino si spegne per non sovrapporsi. */
+@media (max-width: 699px) {
+	.clsv-scale label:nth-child(2) input:checked + .clsv-box small { left: 30%; }
+	.clsv-scale label:nth-child(4) input:checked + .clsv-box small { left: 70%; }
+	.clsv-scale:has(label:nth-child(2) input:checked) label:first-child small,
+	.clsv-scale:has(label:nth-child(4) input:checked) label:last-child small { opacity: 0; }
+}
+
+@media (max-width: 560px) {
+	.clsv-langs { gap: 5px; }
+	.clsv button.clsv-lang.clsv-lang { padding: 5px 9px; font-size: 13px; }
+	.clsv { --clsv-ctl: 0px; --clsv-num: 30px; }
+	.clsv fieldset.clsv-q { padding: 20px 0 22px; }
+	.clsv fieldset.clsv-q legend { font-size: 16px; }
+	.clsv-scale .clsv-box { width: 44px; height: 44px; }
+	.clsv-scale::before, .clsv-scale::after { top: 21px; }
+	.clsv-scale label:first-child small { left: calc(10% - 22px); }
+	.clsv-scale label:last-child small { right: calc(10% - 22px); }
 	.clsv-nav { gap: 8px; }
 	.clsv button.clsv-submit.clsv-submit,
 	.clsv button.clsv-next.clsv-next { flex: 1 1 auto; padding-left: 16px; padding-right: 16px; }
+}
+
+@media (min-width: 700px) {
+	.clsv-scale { max-width: 520px; }
+	.clsv-scale small,
+	.clsv-scale label:first-child small,
+	.clsv-scale label:last-child small,
+	.clsv-scale label:not(:first-child):not(:last-child) small { right: auto; transform: translateX(-50%); opacity: 1; }
+	.clsv-scale.clsv-scale label:nth-child(1) small { left: 10%; }
+	.clsv-scale.clsv-scale label:nth-child(2) small { left: 30%; }
+	.clsv-scale.clsv-scale label:nth-child(3) small { left: 50%; }
+	.clsv-scale.clsv-scale label:nth-child(4) small { left: 70%; }
+	.clsv-scale.clsv-scale label:nth-child(5) small { left: 90%; }
+	/* Sul desktop la domanda sbagliata si allarga un po' oltre la colonna, per non stringere il testo. */
+	.clsv fieldset.clsv-q.has-error { margin: 0 -14px; padding-left: 14px; padding-right: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.clsv *, .clsv *::before, .clsv *::after { transition: none !important; }
 }

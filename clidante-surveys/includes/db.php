@@ -49,5 +49,5 @@ function clsv_activate() {
 	}
 
 	clsv_install_roles();
-	update_option( 'clsv_db_version', CLSV_VERSION );
+	update_option( 'clsv_db_version', CLSV_DB_VERSION );
 }

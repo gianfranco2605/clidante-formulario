@@ -6,6 +6,7 @@ L'insegnante crea e modifica i questionari dalla bacheca, gli studenti li compil
 ## Funzioni
 - **Questionari illimitati** creati dalla bacheca: aggiungi, riordina, duplica domande e questionari.
 - **6 tipi di domanda**: scala 1-5, sì/no, scelta singola, scelta multipla, testo breve (una riga, risposte uguali raggruppate nelle statistiche), testo libero.
+- **Grafica del modulo**: niente riquadri, solo filetti; numeri delle domande in una colonna a sinistra; scala 1-5 a cerchi con un filo che si colora fino al voto e la parola sotto (es. «Buono»); sì/no e scelte a pastiglie; avanzamento a tratti (uno per sezione); pulsanti sempre in basso mentre si scorre (barra «sticky»).
 - **Una sezione per pagina**: lo studente risponde una sezione alla volta, con barra di avanzamento («Parte 2 di 5») e pulsanti Indietro / Avanti; anche il tasto indietro del telefono torna alla parte precedente senza perdere le risposte. In cima c'è il tempo stimato («Circa 4 minuti»), calcolato dalle domande. Un questionario senza sezioni resta su una pagina sola.
 - **Pensato per il telefono**: il modulo si adatta agli schermi stretti anche con le etichette lunghe in tedesco o francese.
 - **4 lingue** (IT/EN/FR/DE) per ogni domanda; lo studente sceglie la lingua nel modulo e il builder segnala le traduzioni mancanti.
@@ -14,7 +15,7 @@ L'insegnante crea e modifica i questionari dalla bacheca, gli studenti li compil
 - **Percorso degli studenti**: quanti aprono il link, iniziano, arrivano a ogni parte e inviano, con il tasso di completamento e il punto in cui si perdono più studenti. Solo contatori anonimi per giorno: niente cookie, IP o identificativi (un segno nella sessione della scheda evita di contare due volte chi ricarica la pagina).
 - **Export CSV** pronto per Excel (UTF-8, separatore `;`, protezione dalle formule).
 - **Ruolo "Insegnante questionari"**: gestisce solo i questionari, non il resto del sito. Entra in bacheca anche con WooCommerce attivo (che normalmente la blocca a chi non scrive articoli) e, per i nuovi utenti, la bacheca è in italiano.
-- **Si adatta al tema**: i controlli del modulo non prendono gli stili globali di tema ed Elementor; colori modificabili con le variabili CSS `--clsv-accent` e `--clsv-selected`.
+- **Si adatta al tema**: i controlli del modulo non prendono gli stili globali di tema ed Elementor; colori modificabili con le variabili CSS `--clsv-accent` (rosso del sito) e `--clsv-selected` (risposta scelta, uguale all'accento se non la cambi).
 - **Anti-spam**: honeypot, limite di invii (60 all'ora per rete e browser, modificabile con il filtro `clsv_rate_limit`) e Cloudflare Turnstile (il riquadro compare solo se serve un clic dello studente). Se Contact Form 7 ha già le chiavi Turnstile, il plugin le riusa; altrimenti si inseriscono in **Questionari → Impostazioni**.
 - **Cache e ottimizzazioni**: la pagina del modulo resta fuori dalla cache (anche LiteSpeed Cache) e lo script funziona anche se LiteSpeed rinvia o ritarda il JavaScript.
 - **Privacy**: risposte anonime, nessun IP salvato (nemmeno verso Cloudflare), pagina non indicizzata, fuori dalla sitemap di Yoast e fuori dalla cache. Con Turnstile attivo il browser dello studente contatta Cloudflare, da indicare nella privacy policy del sito.
@@ -40,4 +41,4 @@ Provato anche su una copia completa del sito della scuola, con PHP 8.2 e MySQL 8
 Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
 
 ## Stato
-Versione 0.6.0, in sviluppo. Da fare: revisione dei testi FR/DE; prova con LiteSpeed Cache, Complianz e Solid Security attivi (spenti nella copia usata per i test).
+Versione 0.7.0, in sviluppo. Da fare: revisione dei testi FR/DE; prova con LiteSpeed Cache, Complianz e Solid Security attivi (spenti nella copia usata per i test).

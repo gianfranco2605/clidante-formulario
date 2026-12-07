@@ -16,9 +16,10 @@
 		var prev = root.querySelector('.clsv-prev');
 		var next = root.querySelector('.clsv-next');
 		var progress = root.querySelector('.clsv-progress');
+		var bar = progress ? progress.querySelector('.clsv-progress-bar') : null;
 		var steps = toArray(root.querySelectorAll('.clsv-step'));
 		// Una sezione per pagina, se il questionario ha più sezioni.
-		var stepMode = steps.length > 1 && !!(prev && next && progress);
+		var stepMode = steps.length > 1 && !!(prev && next && progress && bar);
 		var current = 0;
 		var finished = false;
 		var canHistory = !!(window.history && window.history.pushState);
@@ -121,7 +122,7 @@
 			prev.hidden = current === 0;
 			next.hidden = last;
 			submit.hidden = !last;
-			progress.querySelector('.clsv-progress-bar span').style.width = ((current + 1) / steps.length * 100) + '%';
+			toArray(bar.children).forEach(function (seg, k) { seg.classList.toggle('is-done', k <= current); });
 			hideMsg();
 			refreshTexts();
 			if (scroll) {
@@ -156,6 +157,8 @@
 		});
 
 		if (stepMode) {
+			// Un tratto per ogni sezione: pieno per quelle già raggiunte.
+			steps.forEach(function () { bar.appendChild(document.createElement('i')); });
 			progress.hidden = false;
 			show(0, false);
 			remember(true);

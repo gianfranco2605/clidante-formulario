@@ -39,12 +39,13 @@ function clsv_install_roles() {
 }
 
 /**
- * Aggiorna ruoli e tabelle quando cambia la versione (anche senza riattivare).
+ * Aggiorna ruoli e tabelle quando cambia CLSV_DB_VERSION (anche senza riattivare).
+ * Se una versione cambia solo i ruoli o le tabelle, va alzata anche quella costante.
  */
 add_action(
 	'admin_init',
 	function () {
-		if ( get_option( 'clsv_db_version' ) !== CLSV_VERSION ) {
+		if ( get_option( 'clsv_db_version' ) !== CLSV_DB_VERSION ) {
 			clsv_activate();
 		}
 	}

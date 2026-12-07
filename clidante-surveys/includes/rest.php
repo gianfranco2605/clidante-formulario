@@ -60,7 +60,7 @@ function clsv_rest_step( WP_REST_Request $request ) {
 	$done = new WP_REST_Response( null, 204 );
 
 	// Dopo un aggiornamento la tabella nasce alla prima apertura della bacheca: fino ad allora non si conta.
-	if ( get_option( 'clsv_db_version' ) !== CLSV_VERSION ) {
+	if ( get_option( 'clsv_db_version' ) !== CLSV_DB_VERSION ) {
 		return $done;
 	}
 	if ( clsv_rate_limited( 'tr', 'clsv_track_limit', 300 ) ) {

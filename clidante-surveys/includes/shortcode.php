@@ -191,8 +191,8 @@ function clsv_shortcode( $atts ) {
 			<div class="clsv-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
 			<?php if ( $multi ) : ?>
 				<div class="clsv-progress" hidden>
+					<div class="clsv-progress-bar" aria-hidden="true"></div>
 					<p class="clsv-progress-text" aria-live="polite"></p>
-					<div class="clsv-progress-bar" aria-hidden="true"><span></span></div>
 				</div>
 			<?php endif; ?>
 			<?php
@@ -213,9 +213,13 @@ function clsv_shortcode( $atts ) {
 					?>
 				<fieldset class="clsv-q" data-key="<?php echo esc_attr( $q['key'] ); ?>" data-type="<?php echo esc_attr( $q['type'] ); ?>" data-required="<?php echo $q['required'] ? '1' : '0'; ?>">
 					<legend>
+						<span class="clsv-num"><?php echo (int) $n; ?></span>
 						<?php foreach ( $langs as $code => $name ) : ?>
-							<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $n . '. ' . clsv_label( $q['labels'], $code ) ); ?><?php echo $q['required'] ? ' *' : ''; ?></span>
+							<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( clsv_label( $q['labels'], $code ) ); ?></span>
 						<?php endforeach; ?>
+						<?php if ( $q['required'] ) : ?>
+							<span class="clsv-req">*</span>
+						<?php endif; ?>
 					</legend>
 
 					<?php if ( 'rating' === $q['type'] ) : ?>
@@ -263,8 +267,8 @@ function clsv_shortcode( $atts ) {
 				<?php // Il riquadro di Cloudflare compare solo se serve un'azione dello studente. ?>
 				<div class="cf-turnstile clsv-turnstile" data-sitekey="<?php echo esc_attr( $ts['sitekey'] ); ?>" data-action="clsv-submit" data-language="auto" data-appearance="interaction-only"></div>
 			<?php endif; ?>
-			<p class="clsv-msg" role="alert" hidden></p>
 			<div class="clsv-nav">
+				<p class="clsv-msg" role="alert" hidden></p>
 				<button type="button" class="clsv-prev" hidden></button>
 				<button type="button" class="clsv-next" hidden></button>
 				<button type="submit" class="clsv-submit"></button>
