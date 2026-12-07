@@ -53,4 +53,5 @@ Sostituisci la cartella `clidante-surveys` con la nuova versione (stessa procedu
 ## Tornare indietro
 
 - **Disattivare**: Plugin → Disattiva. Il modulo sparisce dalla pagina, i dati restano.
-- **Rimuovere i file**: elimina la cartella `clidante-surveys`. Le tabelle `clsv_*` e il ruolo restano nel database (non c'è ancora una routine di disinstallazione): se servono nuovi dati puliti vanno eliminate a mano, dopo una copia di sicurezza.
+- **Cancellare il plugin** (Plugin → Elimina): oltre ai file, si eliminano **in modo definitivo** questionari, risposte, contatori, ruolo «Insegnante questionari» e opzioni del plugin. Prima fai l'esportazione Excel delle statistiche. La pagina con lo shortcode resta e va tolta a mano. Per conservare i dati anche alla cancellazione, aggiungi in `wp-config.php`: `define( 'CLSV_KEEP_DATA', true );`.
+- **Eliminare solo i file via FTP** non esegue la pulizia: le tabelle `clsv_*` e il ruolo restano nel database.
