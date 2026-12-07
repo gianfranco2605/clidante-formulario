@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Clidante Surveys
  * Description: Questionari di qualità percepita (EN/IT/FR/DE) creati dalla dashboard, con statistiche ed export.
- * Version: 0.7.0
+ * Version: 0.7.1
  * Author: ElPuas Digital Crafts
  * Author URI: https://elpuasdigitalcrafts.com/
  * Requires PHP: 8.0
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CLSV_VERSION', '0.7.0' );
+define( 'CLSV_VERSION', '0.7.1' );
 // Versione delle tabelle: cambia solo quando cambia il database, non a ogni aggiornamento grafico.
 define( 'CLSV_DB_VERSION', '0.6.0' );
 define( 'CLSV_FILE', __FILE__ );

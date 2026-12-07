@@ -72,7 +72,8 @@ function clsv_shortcode( $atts ) {
 		}
 		$id = isset( $_GET['qs'] ) ? clsv_survey_by_token( wp_unslash( $_GET['qs'] ) ) : 0; // phpcs:ignore
 		if ( ! $id ) {
-			return '<p class="clsv-none">Questionario non disponibile. / Questionnaire not available.</p>';
+			wp_enqueue_style( 'clsv-survey', CLSV_URL . 'assets/survey.css', array(), CLSV_VERSION );
+			return '<div class="clsv"><p class="clsv-none">Questionario non disponibile. / Questionnaire not available.</p></div>';
 		}
 	}
 	$post = get_post( $id );

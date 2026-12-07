@@ -18,6 +18,8 @@
 	--clsv-num: 36px;              /* larghezza della colonna dei numeri */
 	max-width: 760px;
 	margin: 0 auto;
+	padding: clamp(24px, 5vw, 48px) 16px clamp(32px, 6vw, 64px); /* respiro da header, footer e bordi se la pagina non ha margini */
+	box-sizing: border-box;
 	font-family: inherit;
 	color: var(--clsv-ink);
 }
