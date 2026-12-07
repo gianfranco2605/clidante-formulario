@@ -3,6 +3,8 @@
  * Plugin Name: Clidante Surveys
  * Description: Questionari di qualità percepita (EN/IT/FR/DE) creati dalla dashboard, con statistiche ed export.
  * Version: 0.7.0
+ * Author: ElPuas Digital Crafts
+ * Author URI: https://elpuasdigitalcrafts.com/
  * Requires PHP: 8.0
  * Requires at least: 6.0
  * License: GPL-2.0-or-later

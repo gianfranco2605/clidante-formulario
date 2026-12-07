@@ -37,8 +37,8 @@ WordPress 6.0+, PHP 8.0+ (testato su PHP 8.2 e WordPress 6.9).
 
 Provato anche su una copia completa del sito della scuola, con PHP 8.2 e MySQL 8.0: WordPress 6.9.4, WPML 4.8 (4 lingue, con String Translation e WooCommerce Multilingual), Elementor 4.0 + Elementor Pro 3.35 e altri componenti aggiuntivi di Elementor, WooCommerce 10.7, Contact Form 7 6.1.5, Yoast SEO 27.4, ACF Pro 6.8.
 
-## Licenza
-GPL-2.0-or-later (la stessa di WordPress). Il testo è nel file `LICENSE`: puoi usare, modificare e ridistribuire il plugin alle stesse condizioni.
+## Licenza e autore
+Creato da [ElPuas Digital Crafts](https://elpuasdigitalcrafts.com/). Licenza GPL-2.0-or-later (la stessa di WordPress). Il testo è nel file `LICENSE`: puoi usare, modificare e ridistribuire il plugin alle stesse condizioni.
 
 ## Sviluppo
 Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
