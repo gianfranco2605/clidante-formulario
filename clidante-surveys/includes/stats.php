@@ -217,6 +217,15 @@ function clsv_stats_page() {
 	$yn    = clsv_yesno_labels();
 
 	echo '<div class="wrap clsv-stats"><h1>' . esc_html__( 'Statistiche questionari', 'clidante-surveys' ) . '</h1>';
+	if ( isset( $_GET['purged'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html(
+			sprintf(
+				/* translators: %d: numero di questionari compilati eliminati */
+				__( 'Dati di prova eliminati: %d questionari compilati, più le visite contate fino alla data scelta.', 'clidante-surveys' ),
+				(int) $_GET['purged'] // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			)
+		) . '</p></div>';
+	}
 
 	if ( ! $surveys ) {
 		echo '<p>' . esc_html__( 'Non ci sono ancora questionari.', 'clidante-surveys' ) . '</p></div>';
@@ -288,6 +297,8 @@ function clsv_stats_page() {
 	echo '</div>';
 
 	echo clsv_funnel_html( $visits, $sent, clsv_survey_steps( $questions ), (bool) $f['lang'] ); // phpcs:ignore -- già escapato
+
+	clsv_purge_box( $f['survey'] );
 
 	if ( ! $data['total'] ) {
 		echo '<p>' . esc_html__( 'Nessuna risposta per questi filtri.', 'clidante-surveys' ) . '</p></div>';
@@ -466,5 +477,111 @@ add_action(
 		if ( ! empty( $GLOBALS['clsv_stats_hook'] ) && $GLOBALS['clsv_stats_hook'] === $hook ) {
 			wp_enqueue_style( 'clsv-stats', CLSV_URL . 'assets/stats.css', array(), CLSV_VERSION );
 		}
+	}
+);
+
+
+/**
+ * Conta cosa verrebbe eliminato per un questionario fino a una data (compresa).
+ */
+function clsv_purge_counts( $survey_id, $to ) {
+	global $wpdb;
+	$f = array(
+		'survey' => (int) $survey_id,
+		'from'   => '',
+		'to'     => $to,
+		'lang'   => '',
+	);
+	$responses = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}clsv_responses r WHERE " . clsv_stats_where( $f ) ); // phpcs:ignore -- preparato in clsv_stats_where()
+	$visits    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(hits),0) FROM {$wpdb->prefix}clsv_visits WHERE survey_id = %d AND day <= %s", $survey_id, $to ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	return array(
+		'responses' => $responses,
+		'visits'    => $visits,
+	);
+}
+
+/**
+ * Riquadro "Dati di prova": prima si sceglie la data, poi si vede cosa verrebbe
+ * eliminato e solo allora si conferma. L'eliminazione non si può annullare.
+ */
+function clsv_purge_box( $survey_id ) {
+	$today = current_time( 'Y-m-d' );
+	$to    = isset( $_GET['purge_to'] ) ? sanitize_text_field( wp_unslash( $_GET['purge_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( $to && ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) ) {
+		$to = '';
+	}
+
+	echo '<div class="clsv-s-purge">';
+	echo '<h2>' . esc_html__( 'Dati di prova', 'clidante-surveys' ) . '</h2>';
+
+	if ( ! $to ) {
+		echo '<p>' . esc_html__( 'Prima di mandare il link agli studenti puoi eliminare le prove fatte da te: questionari compilati e visite contate fino alla data scelta.', 'clidante-surveys' ) . '</p>';
+		echo '<form method="get" class="clsv-s-filters"><input type="hidden" name="post_type" value="clsv_survey"><input type="hidden" name="page" value="clsv-stats"><input type="hidden" name="survey" value="' . (int) $survey_id . '">';
+		echo '<label>' . esc_html__( 'Elimina fino al giorno (compreso)', 'clidante-surveys' ) . ' <input type="date" name="purge_to" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"></label> ';
+		submit_button( __( 'Controlla cosa verrebbe eliminato', 'clidante-surveys' ), 'secondary', '', false );
+		echo '</form></div>';
+		return;
+	}
+
+	$n = clsv_purge_counts( $survey_id, $to );
+	if ( ! $n['responses'] && ! $n['visits'] ) {
+		echo '<p>' . esc_html__( 'Fino a quel giorno non c’è niente da eliminare.', 'clidante-surveys' ) . '</p></div>';
+		return;
+	}
+	echo '<div class="notice notice-warning inline"><p><strong>' . esc_html(
+		sprintf(
+			/* translators: 1: questionari compilati, 2: visite, 3: data */
+			__( 'Verranno eliminati %1$d questionari compilati e %2$d visite contate fino al %3$s.', 'clidante-surveys' ),
+			$n['responses'],
+			$n['visits'],
+			$to
+		)
+	) . '</strong><br>' . esc_html__( 'Non si può annullare. Se ti servono, scarica prima l’Excel.', 'clidante-surveys' ) . '</p></div>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	wp_nonce_field( 'clsv_purge' );
+	echo '<input type="hidden" name="action" value="clsv_purge"><input type="hidden" name="survey" value="' . (int) $survey_id . '"><input type="hidden" name="to" value="' . esc_attr( $to ) . '">';
+	echo '<button type="submit" class="button button-primary clsv-s-danger">' . esc_html__( 'Elimina definitivamente', 'clidante-surveys' ) . '</button> ';
+	echo '<a class="button" href="' . esc_url( admin_url( 'edit.php?post_type=clsv_survey&page=clsv-stats&survey=' . (int) $survey_id ) ) . '">' . esc_html__( 'Annulla', 'clidante-surveys' ) . '</a>';
+	echo '</form></div>';
+}
+
+add_action(
+	'admin_post_clsv_purge',
+	function () {
+		if ( ! current_user_can( 'clsv_view_stats' ) ) {
+			wp_die( esc_html__( 'Permesso negato.', 'clidante-surveys' ), 403 );
+		}
+		check_admin_referer( 'clsv_purge' );
+		global $wpdb;
+		$survey = isset( $_POST['survey'] ) ? (int) $_POST['survey'] : 0;
+		$to     = isset( $_POST['to'] ) ? sanitize_text_field( wp_unslash( $_POST['to'] ) ) : '';
+		if ( ! $survey || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) || 'clsv_survey' !== get_post_type( $survey ) ) {
+			wp_die( esc_html__( 'Richiesta non valida.', 'clidante-surveys' ), 400 );
+		}
+		$f   = array(
+			'survey' => $survey,
+			'from'   => '',
+			'to'     => $to,
+			'lang'   => '',
+		);
+		$ids = array_map( 'intval', (array) $wpdb->get_col( "SELECT r.id FROM {$wpdb->prefix}clsv_responses r WHERE " . clsv_stats_where( $f ) ) ); // phpcs:ignore -- preparato in clsv_stats_where()
+		foreach ( array_chunk( $ids, 500 ) as $chunk ) {
+			$in = implode( ',', $chunk ); // numeri interi
+			$wpdb->query( "DELETE FROM {$wpdb->prefix}clsv_answers WHERE response_id IN ({$in})" ); // phpcs:ignore
+			$wpdb->query( "DELETE FROM {$wpdb->prefix}clsv_responses WHERE id IN ({$in})" ); // phpcs:ignore
+		}
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}clsv_visits WHERE survey_id = %d AND day <= %s", $survey, $to ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'post_type' => 'clsv_survey',
+					'page'      => 'clsv-stats',
+					'survey'    => $survey,
+					'purged'    => count( $ids ),
+				),
+				admin_url( 'edit.php' )
+			)
+		);
+		exit;
 	}
 );

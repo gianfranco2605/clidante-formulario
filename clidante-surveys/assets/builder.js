@@ -183,6 +183,53 @@
 	load();
 	render();
 
+	// QR code del link: disegnato nel browser, con il margine bianco richiesto per la lettura.
+	function qrCanvas(url, size) {
+		var holder = document.createElement('div');
+		var quiet = Math.round(size / 8);
+		window.jQuery(holder).qrcode({ render: 'canvas', width: size - 2 * quiet, height: size - 2 * quiet, text: url, correctLevel: 0 });
+		var src = holder.querySelector('canvas');
+		var out = document.createElement('canvas');
+		out.width = out.height = size;
+		var ctx = out.getContext('2d');
+		ctx.fillStyle = '#fff';
+		ctx.fillRect(0, 0, size, size);
+		ctx.imageSmoothingEnabled = false;
+		ctx.drawImage(src, quiet, quiet);
+		return out;
+	}
+
+	var qrBox = document.querySelector('[data-clsv-qr]');
+	if (qrBox && window.jQuery && window.jQuery.fn.qrcode) {
+		var qrUrl = qrBox.getAttribute('data-clsv-qr');
+		var preview = qrCanvas(qrUrl, 480);
+		preview.style.width = '100%';
+		preview.style.maxWidth = '220px';
+		preview.style.height = 'auto';
+		preview.style.border = '1px solid #dcdcde';
+		qrBox.querySelector('.clsv-qr-img').appendChild(preview);
+
+		qrBox.querySelector('[data-clsv-qr-download]').addEventListener('click', function () {
+			var a = document.createElement('a');
+			a.download = 'questionario-qr.png';
+			a.href = qrCanvas(qrUrl, 1024).toDataURL('image/png');
+			document.body.appendChild(a);
+			a.click();
+			a.remove();
+		});
+
+		qrBox.querySelector('[data-clsv-qr-print]').addEventListener('click', function () {
+			var w = window.open('', '_blank');
+			if (!w) { return; }
+			var d = w.document;
+			var esc = function (t) { var x = document.createElement('div'); x.textContent = t; return x.innerHTML; };
+			d.write('<!doctype html><title>QR code</title><style>body{font:20px system-ui,sans-serif;text-align:center;margin:40px}img{width:70vmin;max-width:600px}p{word-break:break-all;color:#444}</style>' +
+				'<h1>' + esc(qrBox.getAttribute('data-title')) + '</h1><img alt="QR code" onload="window.print()" src="' + qrCanvas(qrUrl, 1024).toDataURL('image/png') + '"><p>' + esc(qrUrl) + '</p>');
+			d.close();
+			w.focus();
+		});
+	}
+
 	// Pulsante "Copia link" nella colonna laterale.
 	document.addEventListener('click', function (e) {
 		var b = e.target.closest('[data-clsv-copy]');

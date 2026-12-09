@@ -20,7 +20,13 @@
 .clsv-s-texts { margin: 8px 0 0; max-height: 260px; overflow: auto; }
 .clsv-s-texts li { border-bottom: 1px solid #f0f0f1; padding: 4px 0; }
 .clsv-s-texts span { color: #787c82; margin-right: 6px; }
+/* Dati di prova */
+.clsv-s-purge { margin-top: 28px; background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 4px 16px 12px; }
+.clsv-s-purge h2 { font-size: 15px; }
+.clsv-s-purge .clsv-s-filters { margin-bottom: 0; }
+.clsv-s-purge .clsv-s-danger { background: #b32d2e; border-color: #b32d2e; }
 @media print {
+	.clsv-s-purge { display: none !important; }
 	#adminmenumain, #wpadminbar, #wpfooter, .clsv-s-filters, .notice, .update-nag { display: none !important; }
 	#wpcontent { margin-left: 0 !important; }
 	.clsv-s-texts { max-height: none; }

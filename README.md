@@ -10,9 +10,10 @@ L'insegnante crea e modifica i questionari dalla bacheca, gli studenti li compil
 - **Una sezione per pagina**: lo studente risponde una sezione alla volta, con barra di avanzamento («Parte 2 di 5») e pulsanti Indietro / Avanti; anche il tasto indietro del telefono torna alla parte precedente senza perdere le risposte. In cima c'è il tempo stimato («Circa 4 minuti»), calcolato dalle domande. Un questionario senza sezioni resta su una pagina sola.
 - **Pensato per il telefono**: il modulo si adatta agli schermi stretti anche con le etichette lunghe in tedesco o francese.
 - **4 lingue** (IT/EN/FR/DE) per ogni domanda; lo studente sceglie la lingua nel modulo e il builder segnala le traduzioni mancanti.
-- **Link per gli studenti**: ogni questionario ha il suo link, senza dover creare pagine.
+- **Link e codice QR**: ogni questionario ha il suo link, senza dover creare pagine, e un codice QR da scaricare (PNG) o stampare, disegnato nel browser senza servizi esterni.
 - **Statistiche**: media e distribuzione per domanda, percentuali, commenti, filtri per periodo e lingua, stampa.
 - **Percorso degli studenti**: quanti aprono il link, iniziano, arrivano a ogni parte e inviano, con il tasso di completamento e il punto in cui si perdono più studenti. Solo contatori anonimi per giorno: niente cookie, IP o identificativi (un segno nella sessione della scheda evita di contare due volte chi ricarica la pagina).
+- **Dati di prova**: nelle Statistiche, riquadro che elimina questionari compilati e visite fino a una data scelta, con anteprima di cosa verrebbe cancellato e conferma. I dati non si azzerano mai da soli.
 - **Export CSV** pronto per Excel (UTF-8, separatore `;`, protezione dalle formule).
 - **Ruolo "Insegnante questionari"**: gestisce solo i questionari, non il resto del sito. Entra in bacheca anche con WooCommerce attivo (che normalmente la blocca a chi non scrive articoli) e, per i nuovi utenti, la bacheca è in italiano.
 - **Si adatta al tema**: i controlli del modulo non prendono gli stili globali di tema ed Elementor; colori modificabili con le variabili CSS `--clsv-accent` (rosso del sito) e `--clsv-selected` (risposta scelta, uguale all'accento se non la cambi).
@@ -27,6 +28,9 @@ L'insegnante crea e modifica i questionari dalla bacheca, gli studenti li compil
 3. In **Questionari** usa **Crea dal modello Md-10.1** oppure **Nuovo questionario**, poi pubblica e copia il link.
 
 Per mostrare un questionario preciso in una pagina: `[clidante_survey id="123"]`.
+
+## Licenze di terze parti
+`clidante-surveys/assets/vendor/jquery.qrcode.js`: generatore di codici QR di Kazuhiko Arase, licenza MIT (il testo è nell'intestazione del file). «QR Code» è un marchio registrato di DENSO WAVE INCORPORATED.
 
 ## Guida per l'insegnante
 Guida illustrata in italiano: [PDF](docs/guida/guida-insegnante.pdf) · [HTML](docs/guida/guida-insegnante.html).
@@ -44,4 +48,4 @@ Creato da [ElPuas Digital Crafts](https://elpuasdigitalcrafts.com/). Licenza GPL
 Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
 
 ## Stato
-Versione 0.7.1, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito vero; l'ottimizzazione non gira sul server di prova), Complianz e Solid Security attivi. Da fare: revisione dei testi FR/DE e prova sul sito vero da una finestra in incognito.
+Versione 0.8.0, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito vero; l'ottimizzazione non gira sul server di prova), Complianz e Solid Security attivi. Da fare: revisione dei testi FR/DE e prova sul sito vero da una finestra in incognito.

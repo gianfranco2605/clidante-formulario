@@ -35,6 +35,12 @@ function clsv_link_box( $post ) {
 	echo '<p><input type="text" class="widefat" readonly value="' . esc_attr( $url ) . '" onclick="this.select()"></p>';
 	echo '<p><button type="button" class="button" data-clsv-copy="' . esc_attr( $url ) . '">' . esc_html__( 'Copia link', 'clidante-surveys' ) . '</button> ';
 	echo '<a class="button" target="_blank" rel="noopener" href="' . esc_url( $url ) . '">' . esc_html__( 'Apri', 'clidante-surveys' ) . '</a></p>';
+	echo '<div class="clsv-qr-box" data-clsv-qr="' . esc_attr( $url ) . '" data-title="' . esc_attr( get_the_title( $post ) ) . '">';
+	echo '<div class="clsv-qr-img" aria-hidden="true"></div>';
+	echo '<p><button type="button" class="button" data-clsv-qr-download>' . esc_html__( 'Scarica QR code (PNG)', 'clidante-surveys' ) . '</button> ';
+	echo '<button type="button" class="button" data-clsv-qr-print>' . esc_html__( 'Stampa QR code', 'clidante-surveys' ) . '</button></p>';
+	echo '<p class="description">' . esc_html__( 'Da proiettare in aula o stampare: gli studenti lo inquadrano con il telefono. Provalo su un telefono prima di stamparlo.', 'clidante-surveys' ) . '</p>';
+	echo '</div>';
 	$stats = admin_url( 'edit.php?post_type=clsv_survey&page=clsv-stats&survey=' . (int) $post->ID );
 	echo '<p><a class="button button-primary" href="' . esc_url( $stats ) . '">' . esc_html__( 'Vedi statistiche', 'clidante-surveys' ) . '</a></p>';
 }
@@ -147,7 +153,9 @@ add_action(
 			return;
 		}
 		wp_enqueue_style( 'clsv-builder', CLSV_URL . 'assets/builder.css', array(), CLSV_VERSION );
-		wp_enqueue_script( 'clsv-builder', CLSV_URL . 'assets/builder.js', array(), CLSV_VERSION, true );
+		// Generatore di QR code (MIT, vedi assets/vendor): si crea qui, senza servizi esterni.
+		wp_enqueue_script( 'clsv-qrcode', CLSV_URL . 'assets/vendor/jquery.qrcode.js', array( 'jquery' ), CLSV_VERSION, true );
+		wp_enqueue_script( 'clsv-builder', CLSV_URL . 'assets/builder.js', array( 'clsv-qrcode' ), CLSV_VERSION, true );
 		wp_localize_script(
 			'clsv-builder',
 			'CLSV_BUILDER',
