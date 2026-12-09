@@ -220,9 +220,9 @@ function clsv_stats_page() {
 	if ( isset( $_GET['purged'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html(
 			sprintf(
-				/* translators: %d: numero di questionari compilati eliminati */
-				__( 'Dati di prova eliminati: %d questionari compilati, più le visite contate fino alla data scelta.', 'clidante-surveys' ),
-				(int) $_GET['purged'] // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				/* translators: %s: es. "3 questionari compilati" */
+				__( 'Dati di prova eliminati: %s, più le visite contate fino alla data scelta.', 'clidante-surveys' ),
+				clsv_count_responses_text( (int) $_GET['purged'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			)
 		) . '</p></div>';
 	}
@@ -530,11 +530,11 @@ function clsv_purge_box( $survey_id ) {
 	}
 	echo '<div class="notice notice-warning inline"><p><strong>' . esc_html(
 		sprintf(
-			/* translators: 1: questionari compilati, 2: visite, 3: data */
-			__( 'Verranno eliminati %1$d questionari compilati e %2$d visite contate fino al %3$s.', 'clidante-surveys' ),
-			$n['responses'],
-			$n['visits'],
-			$to
+			/* translators: 1: questionari compilati (es. "3 questionari compilati"), 2: visite (es. "1 visita contata"), 3: data */
+			__( 'Si eliminano %1$s e %2$s, fino al %3$s.', 'clidante-surveys' ),
+			clsv_count_responses_text( $n['responses'] ),
+			clsv_count_visits_text( $n['visits'] ),
+			date_i18n( 'j F Y', strtotime( $to ) )
 		)
 	) . '</strong><br>' . esc_html__( 'Non si può annullare. Se ti servono, scarica prima l’Excel.', 'clidante-surveys' ) . '</p></div>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
@@ -585,3 +585,13 @@ add_action(
 		exit;
 	}
 );
+
+function clsv_count_responses_text( $n ) {
+	/* translators: %s: numero */
+	return sprintf( _n( '%s questionario compilato', '%s questionari compilati', $n, 'clidante-surveys' ), number_format_i18n( $n ) );
+}
+
+function clsv_count_visits_text( $n ) {
+	/* translators: %s: numero */
+	return sprintf( _n( '%s visita contata', '%s visite contate', $n, 'clidante-surveys' ), number_format_i18n( $n ) );
+}
