@@ -3,7 +3,7 @@
 Istruzioni generiche per installare il plugin su un sito vero. Il pacchetto si crea dalla cartella `clidante-surveys/` del repo:
 
 ```bash
-zip -r -X clidante-surveys-0.8.0.zip clidante-surveys -x '*.DS_Store'
+zip -r -X clidante-surveys-0.8.1.zip clidante-surveys -x '*.DS_Store'
 ```
 
 La cartella principale dentro lo zip deve chiamarsi `clidante-surveys`.
@@ -20,7 +20,7 @@ Scegli una delle due strade.
 
 **A. Dal pannello WordPress**
 1. Plugin → Aggiungi nuovo → Carica plugin.
-2. Scegli `clidante-surveys-0.8.0.zip` e clicca Installa.
+2. Scegli `clidante-surveys-0.8.1.zip` e clicca Installa.
 3. Clicca Attiva.
 
 **B. Via FTP**

@@ -48,4 +48,4 @@ Creato da [ElPuas Digital Crafts](https://elpuasdigitalcrafts.com/). Licenza GPL
 Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
 
 ## Stato
-Versione 0.8.0, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito vero; l'ottimizzazione non gira sul server di prova), Complianz e Solid Security attivi. Da fare: revisione dei testi FR/DE e prova sul sito vero da una finestra in incognito.
+Versione 0.8.1, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito vero; l'ottimizzazione non gira sul server di prova), Complianz e Solid Security attivi. Da fare: revisione dei testi FR/DE e prova sul sito vero da una finestra in incognito.

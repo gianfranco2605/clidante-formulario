@@ -238,3 +238,14 @@
 @media (prefers-reduced-motion: reduce) {
 	.clsv *, .clsv *::before, .clsv *::after { transition: none !important; }
 }
+
+/* Alcuni temi (es. Hello Elementor) danno al contenitore principale width:100% più un rientro
+   senza box-sizing: sul telefono la pagina diventa più larga dello schermo e si rimpicciolisce.
+   Si corregge solo per il contenitore che ospita il modulo. */
+.site-main:has(.clsv),
+#main:has(.clsv),
+main:has(.clsv) { box-sizing: border-box; max-width: 100%; }
+/* Il tema ha già il suo rientro ai lati: sul telefono il modulo ne aggiunge poco. */
+@media (max-width: 560px) {
+	.clsv { padding-left: 6px; padding-right: 6px; }
+}

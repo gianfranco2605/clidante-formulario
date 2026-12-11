@@ -28,6 +28,15 @@ function clsv_survey_url( $survey_id ) {
 	return add_query_arg( 'qs', clsv_survey_token( $survey_id ), get_permalink( $page_id ) );
 }
 
+/**
+ * Vero se non c'è una pagina memorizzata, o se quella memorizzata non è più pubblicata.
+ * Così la pagina dei link non cambia da sola quando se ne apre o salva un'altra (es. una traduzione).
+ */
+function clsv_page_is_free() {
+	$id = (int) get_option( 'clsv_page_id' );
+	return ! $id || 'publish' !== get_post_status( $id );
+}
+
 function clsv_survey_by_token( $token ) {
 	$token = sanitize_key( $token );
 	if ( '' === $token ) {
@@ -52,7 +61,7 @@ function clsv_survey_by_token( $token ) {
 add_action(
 	'save_post_page',
 	function ( $post_id, $post ) {
-		if ( 'publish' === $post->post_status && preg_match( '/\[clidante_survey\s*\]/', (string) $post->post_content ) ) {
+		if ( 'publish' === $post->post_status && preg_match( '/\[clidante_survey\s*\]/', (string) $post->post_content ) && clsv_page_is_free() ) {
 			update_option( 'clsv_page_id', (int) $post_id );
 		}
 	},
@@ -66,8 +75,10 @@ function clsv_shortcode( $atts ) {
 
 	if ( ! $id ) {
 		// Pagina generica: il questionario arriva dal link (?qs=token).
+		// Se non c'è ancora una pagina memorizzata si usa questa; poi non si cambia più
+		// da sola (con WPML le versioni tradotte della pagina non devono scambiarsi il posto).
 		$page = get_queried_object_id();
-		if ( $page && (int) get_option( 'clsv_page_id' ) !== $page ) {
+		if ( $page && clsv_page_is_free() ) {
 			update_option( 'clsv_page_id', (int) $page );
 		}
 		$id = isset( $_GET['qs'] ) ? clsv_survey_by_token( wp_unslash( $_GET['qs'] ) ) : 0; // phpcs:ignore
