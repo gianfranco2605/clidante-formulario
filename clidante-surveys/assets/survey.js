@@ -146,7 +146,8 @@
 		}
 
 		var saved = null;
-		try { saved = window.localStorage.getItem(doneKey); } catch (e) { saved = null; }
+		// Solo per la scheda aperta: chiusa e riaperta, il modulo riparte pulito. Mai in modalità prova.
+		if (!testMode) { try { saved = window.sessionStorage.getItem(doneKey); } catch (e) { saved = null; } }
 
 		// Lingua: dal browser se disponibile, altrimenti italiano.
 		var allowedLangs = (root.getAttribute('data-langs') || 'it,en,fr,de').split(',');
@@ -259,7 +260,7 @@
 				if (!r.ok) { throw new Error('http ' + r.status); }
 				return r.json();
 			}).then(function () {
-				try { window.localStorage.setItem(doneKey, '1'); } catch (e) { /* ignora */ }
+				try { window.sessionStorage.setItem(doneKey, '1'); } catch (e) { /* ignora */ }
 				showDone();
 				scrollTo(root, 'start');
 			}).catch(function () {
