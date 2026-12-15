@@ -203,8 +203,10 @@ function clsv_rest_submit( WP_REST_Request $request ) {
 			'survey_id'  => $survey_id,
 			'lang'       => $lang,
 			'created_at' => current_time( 'mysql', true ),
+			// Prova: inviata da chi gestisce i questionari con il link ?prova=1 (richiesta autenticata dal nonce).
+			'is_test'    => current_user_can( 'edit_clsv_surveys' ) ? 1 : 0,
 		),
-		array( '%d', '%s', '%s' )
+		array( '%d', '%s', '%s', '%d' )
 	);
 	if ( ! $ok ) {
 		return new WP_Error( 'clsv_db', __( 'Errore nel salvataggio.', 'clidante-surveys' ), array( 'status' => 500 ) );

@@ -19,6 +19,7 @@ function clsv_activate() {
 		survey_id BIGINT UNSIGNED NOT NULL,
 		lang VARCHAR(5) NOT NULL DEFAULT '',
 		created_at DATETIME NOT NULL,
+		is_test TINYINT(1) NOT NULL DEFAULT 0,
 		PRIMARY KEY  (id),
 		KEY survey_created (survey_id, created_at)
 	) {$charset};" );
@@ -49,5 +50,7 @@ function clsv_activate() {
 	}
 
 	clsv_install_roles();
+	clsv_register_rewrite();
+	flush_rewrite_rules( false );
 	update_option( 'clsv_db_version', CLSV_DB_VERSION );
 }

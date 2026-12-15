@@ -59,7 +59,7 @@
 
 <h1>Questionari di qualità CLIDA</h1>
 <p class="sottotitolo">Guida per l'insegnante: creare il questionario, dare il link agli studenti, leggere le statistiche.</p>
-<p class="versione">Versione 0.8.1 · dicembre 2026</p>
+<p class="versione">Versione 0.9.0 · dicembre 2026</p>
 
 <div class="box">
 	<h3>In breve: cinque passi</h3>
@@ -167,7 +167,8 @@
 <p>Dopo <span class="btn pieno">Pubblica</span>, a destra compare il riquadro <strong>«Link per gli studenti»</strong>:</p>
 <ul>
 	<li><span class="btn">Copia link</span> copia l'indirizzo: incollalo in un'email, su WhatsApp o nel gruppo della classe.</li>
-	<li><span class="btn">Apri</span> apre il questionario come lo vede lo studente: usalo per controllare prima di mandarlo.</li>
+	<li><span class="btn">Apri</span> apre il questionario come lo vede lo studente.</li>
+	<li><span class="btn">Apri come prova</span> lo apre in modalità prova: puoi compilarlo e inviarlo quante volte vuoi, le risposte <strong>non contano nelle statistiche</strong>. Usalo per controllare prima di mandare il link.</li>
 	<li><span class="btn">Scarica QR code (PNG)</span> e <span class="btn">Stampa QR code</span>: il codice QR del link, per proiettarlo o stamparlo.</li>
 	<li><span class="btn pieno">Vedi statistiche</span> apre i risultati.</li>
 </ul>
@@ -175,7 +176,13 @@
 	<img src="img/08-link-qr.png" alt="Riquadro Link per gli studenti con il link, i pulsanti Copia link e Apri e il codice QR">
 	<figcaption>Il riquadro «Link per gli studenti» con il codice QR.</figcaption>
 </figure>
-<p>Ogni questionario ha il suo link. Chi non ha il link non lo trova, e il questionario non compare su Google.</p>
+<p>Ogni questionario ha il suo link, breve, del tipo <em>sito/q/codice/</em>. Chi non ha il link non lo trova, e il questionario non compare su Google. La pagina del questionario mostra solo il logo della scuola e il modulo, senza menu né piè di pagina, così gli studenti non si distraggono.</p>
+<h3>Quali lingue mostrare</h3>
+<p>Nel riquadro <strong>«Impostazioni del questionario»</strong>, a destra, scegli le lingue offerte agli studenti (almeno una). Se togli il tedesco, i pulsanti delle lingue mostrano solo le altre. Con una lingua sola i pulsanti spariscono. Premi <span class="btn pieno">Aggiorna</span> per salvare.</p>
+<figure>
+	<img src="img/08b-impostazioni.png" alt="Riquadro Impostazioni del questionario con le caselle delle lingue">
+	<figcaption>Le lingue offerte agli studenti (qui il tedesco è tolto).</figcaption>
+</figure>
 <div class="consiglio"><p><strong>In aula:</strong> proietta il codice QR alla lavagna o stampalo: gli studenti lo inquadrano con il telefono e rispondono subito. Prima di stamparlo, provalo con un telefono. Se cambi il link o crei un nuovo questionario, il codice QR è un altro.</p></div>
 
 <div class="tieni">
@@ -261,23 +268,23 @@
 <div class="box"><p><strong>Anche questi numeri sono anonimi.</strong> Il sito conta solo quante volte viene raggiunto ogni passo, giorno per giorno. Non sa chi è lo studente, non usa cookie e non salva l'indirizzo IP.</p></div>
 </div>
 
-<h3>Eliminare le prove</h3>
-<p>Prima di mandare il link agli studenti, fai una prova tua e poi cancellala, così le statistiche partono da zero. In fondo al riepilogo c'è il riquadro <strong>«Dati di prova»</strong>:</p>
-<ol>
-	<li>Scegli il giorno: verrà eliminato tutto fino a quel giorno compreso (di solito oggi).</li>
-	<li>Premi <span class="btn">Controlla cosa verrebbe eliminato</span>: il sito scrive quanti questionari compilati e quante visite verrebbero cancellati.</li>
-	<li>Se è giusto, premi <span class="btn pieno">Elimina definitivamente</span>.</li>
-</ol>
+<h3>Le prove non contano e le statistiche restano</h3>
+<p>Le statistiche <strong>non si cancellano</strong>: restano sul sito, così puoi confrontare un semestre con un altro (usa «Dal / Al» per scegliere il periodo). Per le tue prove c'è <span class="btn">Apri come prova</span>, nel riquadro del link: quelle risposte vengono tenute da parte, non entrano in nessun numero e non compaiono nell'Excel.</p>
+<ul>
+	<li>Se hai fatto delle prove, nelle Statistiche compare il riquadro <strong>«Prove»</strong> con il pulsante <span class="btn">Elimina le risposte di prova</span>. Elimina <em>solo</em> le prove, mai le risposte degli studenti.</li>
+	<li>Le visite che fai in modalità prova non vengono contate nel percorso degli studenti.</li>
+	<li>Se hai già inviato prove dal link normale prima di conoscere questa funzione, chiedi all'amministratore del sito: può eliminarle per data.</li>
+</ul>
 <figure>
-	<img src="img/09-dati-prova.png" alt="Riquadro Dati di prova con l'avviso sui questionari e le visite che verranno eliminati">
-	<figcaption>Prima di eliminare, il sito mostra cosa verrebbe cancellato.</figcaption>
+	<img src="img/09-dati-prova.png" alt="Riquadro Prove con il numero di risposte di prova e il pulsante per eliminarle">
+	<figcaption>Il riquadro «Prove» nelle Statistiche.</figcaption>
 </figure>
-<div class="box"><p><strong>Attenzione:</strong> l'eliminazione non si può annullare. Non usarla dopo che gli studenti hanno risposto, a meno che tu non voglia davvero cancellare anche le loro risposte: in quel caso scarica prima l'Excel. Il sito non azzera mai i numeri da solo.</p></div>
+<div class="box"><p><strong>Attenzione:</strong> usa sempre «Apri come prova» per le prove. Se compili dal link normale, la risposta conta come quella di uno studente.</p></div>
 
 <h3>Per quanto tempo tenere i dati</h3>
 <ul>
 	<li>Le risposte restano nel sito finché non vengono eliminate. Per ogni gruppo di studenti basta usare le date nei filtri, o creare un questionario nuovo (con <strong>Duplica</strong>).</li>
-	<li>Quanto tenerle lo decide la scuola, insieme a chi si occupa della privacy: la regola generale è non tenere i dati più a lungo di quanto serve. Quando il periodo scade, scarica l'Excel e usa «Dati di prova» (anche se non sono prove) per cancellare.</li>
+	<li>Quanto tenerle lo decide la scuola, insieme a chi si occupa della privacy: la regola generale è non tenere i dati più a lungo di quanto serve. Quando il periodo scade, scarica l'Excel e chiedi all'amministratore del sito di eliminare i dati vecchi.</li>
 	<li>Le risposte sono anonime, ma i commenti liberi possono contenere nomi o dettagli: invita gli studenti a non scrivere il proprio nome.</li>
 </ul>
 

@@ -18,17 +18,6 @@ function clsv_survey_token( $survey_id ) {
 }
 
 /**
- * Link da dare agli studenti: pagina con [clidante_survey] + ?qs=token.
- */
-function clsv_survey_url( $survey_id ) {
-	$page_id = (int) get_option( 'clsv_page_id' );
-	if ( ! $page_id || 'publish' !== get_post_status( $page_id ) ) {
-		return '';
-	}
-	return add_query_arg( 'qs', clsv_survey_token( $survey_id ), get_permalink( $page_id ) );
-}
-
-/**
  * Vero se non c'è una pagina memorizzata, o se quella memorizzata non è più pubblicata.
  * Così la pagina dei link non cambia da sola quando se ne apre o salva un'altra (es. una traduzione).
  */
@@ -37,22 +26,44 @@ function clsv_page_is_free() {
 	return ! $id || 'publish' !== get_post_status( $id );
 }
 
+/**
+ * Lingue mostrate agli studenti per un questionario (impostazione del questionario).
+ * Senza impostazione, tutte.
+ */
+function clsv_survey_langs( $survey_id ) {
+	$all   = array_keys( clsv_languages() );
+	$saved = get_post_meta( $survey_id, '_clsv_langs', true );
+	if ( ! is_array( $saved ) ) {
+		return $all;
+	}
+	$list = array_values( array_intersect( $all, $saved ) );
+	return $list ? $list : $all;
+}
+
+/**
+ * Modalità prova: link con ?prova=1 aperto da chi gestisce i questionari.
+ * Le risposte inviate così non contano nelle statistiche.
+ */
+function clsv_is_test_mode() {
+	return ! empty( $_GET['prova'] ) && current_user_can( 'edit_clsv_surveys' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+}
+
 function clsv_survey_by_token( $token ) {
+	global $wpdb;
 	$token = sanitize_key( $token );
 	if ( '' === $token ) {
 		return 0;
 	}
-	$ids = get_posts(
-		array(
-			'post_type'      => 'clsv_survey',
-			'post_status'    => 'publish',
-			'posts_per_page' => 1,
-			'fields'         => 'ids',
-			'meta_key'       => '_clsv_token', // phpcs:ignore
-			'meta_value'     => $token, // phpcs:ignore
-		)
-	);
-	return $ids ? (int) $ids[0] : 0;
+	// Query diretta sul meta: get_posts() può essere modificata da altri plugin (es. WPML)
+	// e, sul sito della scuola, restituiva sempre lo stesso questionario qualunque fosse il codice.
+	$ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_clsv_token' AND meta_value = %s", $token ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( $ids as $id ) {
+		$id = (int) $id;
+		if ( 'clsv_survey' === get_post_type( $id ) && 'publish' === get_post_status( $id ) && hash_equals( (string) get_post_meta( $id, '_clsv_token', true ), $token ) ) {
+			return $id;
+		}
+	}
+	return 0;
 }
 
 /**
@@ -112,11 +123,14 @@ function clsv_shortcode( $atts ) {
 		wp_enqueue_script( 'cloudflare-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, array( 'strategy' => 'async' ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 	}
 
+	$test = clsv_is_test_mode();
+
 	wp_localize_script(
 		'clsv-survey',
 		'CLSV',
 		array(
 			'endpoint' => esc_url_raw( rest_url( 'clidante-surveys/v1/submit' ) ),
+			'nonce'    => $test ? wp_create_nonce( 'wp_rest' ) : '',
 			// Percorso degli studenti (conteggio anonimo dei passi). Nome neutro: gli
 			// ad-blocker bloccano spesso gli indirizzi con "track".
 			'step'     => esc_url_raw( rest_url( 'clidante-surveys/v1/step' ) ),
@@ -175,6 +189,8 @@ function clsv_shortcode( $atts ) {
 	);
 
 	$langs   = clsv_languages();
+	$allowed = clsv_survey_langs( $id );
+	$first   = in_array( 'it', $allowed, true ) ? 'it' : $allowed[0];
 	$scale   = clsv_rating_scale();
 	$yn      = clsv_yesno_labels();
 	$minutes = clsv_estimated_minutes( $questions );
@@ -185,12 +201,17 @@ function clsv_shortcode( $atts ) {
 
 	ob_start();
 	?>
-	<div class="clsv" data-survey="<?php echo esc_attr( $id ); ?>" data-lang="it">
+	<div class="clsv" data-survey="<?php echo esc_attr( $id ); ?>" data-lang="<?php echo esc_attr( $first ); ?>" data-langs="<?php echo esc_attr( implode( ',', $allowed ) ); ?>"<?php echo $test ? ' data-test="1"' : ''; ?>>
+		<?php if ( $test ) : ?>
+			<p class="clsv-testbar">Modalità prova: le risposte inviate qui non contano nelle statistiche e si possono eliminare.</p>
+		<?php endif; ?>
+		<?php if ( count( $allowed ) > 1 ) : ?>
 		<div class="clsv-langs" role="group">
-			<?php foreach ( $langs as $code => $name ) : ?>
-				<button type="button" class="clsv-lang<?php echo 'it' === $code ? ' is-active' : ''; ?>" data-set-lang="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $name ); ?></button>
+			<?php foreach ( $allowed as $code ) : ?>
+				<button type="button" class="clsv-lang<?php echo $first === $code ? ' is-active' : ''; ?>" data-set-lang="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $langs[ $code ] ); ?></button>
 			<?php endforeach; ?>
 		</div>
+		<?php endif; ?>
 		<h2 class="clsv-title"><?php echo esc_html( get_the_title( $post ) ); ?></h2>
 		<p class="clsv-intro">
 			<svg class="clsv-clock" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>

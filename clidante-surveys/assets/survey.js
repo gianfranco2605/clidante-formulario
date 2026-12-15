@@ -23,6 +23,9 @@
 		var current = 0;
 		var finished = false;
 		var canHistory = !!(window.history && window.history.pushState);
+		// Modalità prova (?prova=1, solo per chi gestisce i questionari): risposte segnate come prova.
+		var testMode = root.getAttribute('data-test') === '1' && !!CLSV.nonce;
+		function apiHeaders(base) { if (testMode) { base['X-WP-Nonce'] = CLSV.nonce; } return base; }
 
 		function t(group) {
 			var lang = root.getAttribute('data-lang');
@@ -68,6 +71,7 @@
 			var body = new URLSearchParams();
 			body.append('survey_id', id);
 			body.append('event', event);
+			if (testMode) { return; } // le prove non si contano nel percorso degli studenti
 			if (navigator.sendBeacon && navigator.sendBeacon(CLSV.step, body)) { return; }
 			if (window.fetch) { fetch(CLSV.step, { method: 'POST', body: body, keepalive: true }).catch(function () {}); }
 		}
@@ -145,8 +149,9 @@
 		try { saved = window.localStorage.getItem(doneKey); } catch (e) { saved = null; }
 
 		// Lingua: dal browser se disponibile, altrimenti italiano.
+		var allowedLangs = (root.getAttribute('data-langs') || 'it,en,fr,de').split(',');
 		var nav = (navigator.language || 'it').slice(0, 2);
-		if (['it', 'en', 'fr', 'de'].indexOf(nav) !== -1) { root.setAttribute('data-lang', nav); }
+		if (allowedLangs.indexOf(nav) !== -1) { root.setAttribute('data-lang', nav); }
 		root.querySelectorAll('.clsv-lang').forEach(function (b) {
 			b.classList.toggle('is-active', b.getAttribute('data-set-lang') === root.getAttribute('data-lang'));
 			b.addEventListener('click', function () {
@@ -242,7 +247,7 @@
 			submit.disabled = true;
 			fetch(CLSV.endpoint, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: apiHeaders({ 'Content-Type': 'application/json' }),
 				body: JSON.stringify({
 					survey_id: parseInt(id, 10),
 					lang: root.getAttribute('data-lang'),

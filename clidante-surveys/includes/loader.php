@@ -10,6 +10,7 @@ require_once CLSV_DIR . 'includes/questions.php';
 require_once CLSV_DIR . 'includes/turnstile.php';
 require_once CLSV_DIR . 'includes/rest.php';
 require_once CLSV_DIR . 'includes/shortcode.php';
+require_once CLSV_DIR . 'includes/standalone.php';
 require_once CLSV_DIR . 'includes/template-md101.php';
 
 if ( is_admin() ) {
