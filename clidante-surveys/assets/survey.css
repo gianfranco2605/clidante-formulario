@@ -258,3 +258,6 @@ body.clsv-standalone { margin: 0; background: #fff; font-family: Poppins, system
 .clsv-page { display: block; }
 /* Modalità prova */
 .clsv .clsv-testbar { background: #fff4d2; border: 1px solid #e2c15a; border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; font-size: 14px; }
+
+.clsv .clsv-skip { display: inline-block; margin-top: 10px; cursor: pointer; }
+.clsv .clsv-skip .clsv-box { min-height: 0; padding: 6px 14px; font-size: .85em; border-style: dashed; border-radius: 999px; }

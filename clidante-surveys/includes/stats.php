@@ -85,9 +85,15 @@ function clsv_compute_stats( $f ) {
 	foreach ( $rows as $row ) {
 		$k = $row['question_key'];
 		if ( ! isset( $stats[ $k ] ) ) {
-			$stats[ $k ] = array( 'n' => 0, 'sum' => 0, 'dist' => array(), 'texts' => array() );
+			$stats[ $k ] = array( 'n' => 0, 'sum' => 0, 'dist' => array(), 'texts' => array(), 'skipped' => 0 );
 		}
 		$s = &$stats[ $k ];
+		if ( '__skip' === $row['value_text'] ) {
+			// «Preferisco non rispondere»: si conta a parte, non entra in medie e percentuali.
+			$s['skipped']++;
+			unset( $s );
+			continue;
+		}
 		$s['n']++;
 		if ( null !== $row['value_num'] ) {
 			$v           = (int) $row['value_num'];
@@ -320,10 +326,14 @@ function clsv_stats_page() {
 				echo '<h2 class="clsv-s-section">' . esc_html( $title ) . '</h2>';
 			}
 		}
-		$s = isset( $data['q'][ $q['key'] ] ) ? $data['q'][ $q['key'] ] : array( 'n' => 0, 'sum' => 0, 'dist' => array(), 'texts' => array() );
+		$s = isset( $data['q'][ $q['key'] ] ) ? $data['q'][ $q['key'] ] : array( 'n' => 0, 'sum' => 0, 'dist' => array(), 'texts' => array(), 'skipped' => 0 );
 		echo '<div class="clsv-s-card"><h3>' . esc_html( $num . '. ' . clsv_label( $q['labels'], 'it' ) ) . '</h3>';
 		/* translators: %s: numero di risposte */
 		echo '<p class="description">' . esc_html( sprintf( _n( '%s risposta', '%s risposte', (int) $s['n'], 'clidante-surveys' ), number_format_i18n( $s['n'] ) ) );
+		if ( ! empty( $s['skipped'] ) ) {
+			/* translators: %s: numero di persone che hanno scelto «Preferisco non rispondere» */
+			echo esc_html( ' · ' . sprintf( __( 'Non risponde: %s', 'clidante-surveys' ), number_format_i18n( $s['skipped'] ) ) );
+		}
 
 		if ( 'rating' === $q['type'] ) {
 			$n = array_sum( $s['dist'] );
@@ -456,6 +466,8 @@ add_action(
 				$row = isset( $by[ $resp['id'] ][ $q['key'] ] ) ? $by[ $resp['id'] ][ $q['key'] ] : null;
 				if ( ! $row ) {
 					$line[] = '';
+				} elseif ( '__skip' === $row['value_text'] ) {
+					$line[] = 'Non risponde';
 				} elseif ( null !== $row['value_num'] ) {
 					$line[] = (int) $row['value_num'];
 				} elseif ( 'text' === $q['type'] || 'shorttext' === $q['type'] ) {

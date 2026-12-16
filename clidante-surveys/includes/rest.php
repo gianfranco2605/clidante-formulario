@@ -137,6 +137,12 @@ function clsv_rest_submit( WP_REST_Request $request ) {
 		$num = null;
 		$txt = null;
 
+		// «Preferisco non rispondere»: si salva solo il segnaposto, mai un valore.
+		if ( '__skip' === $raw && ! empty( $q['skip'] ) ) {
+			$rows[] = array( $key, null, '__skip' );
+			continue;
+		}
+
 		switch ( $q['type'] ) {
 			case 'rating':
 				$n = is_numeric( $raw ) ? (int) $raw : 0;

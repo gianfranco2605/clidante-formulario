@@ -3,6 +3,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Testo di «Preferisco non rispondere» nelle quattro lingue.
+ */
+function clsv_skip_labels() {
+	return array(
+		'it' => 'Preferisco non rispondere',
+		'en' => 'I prefer not to answer',
+		'fr' => 'Je préfère ne pas répondre',
+		'de' => 'Ich möchte nicht antworten',
+	);
+}
+
 add_shortcode( 'clidante_survey', 'clsv_shortcode' );
 
 /**
@@ -290,6 +302,13 @@ function clsv_shortcode( $atts ) {
 						<input type="text" class="clsv-input" name="<?php echo esc_attr( $q['key'] ); ?>" maxlength="200">
 					<?php else : ?>
 						<textarea name="<?php echo esc_attr( $q['key'] ); ?>" rows="3" maxlength="2000"></textarea>
+					<?php endif; ?>
+					<?php if ( ! empty( $q['skip'] ) ) : ?>
+						<label class="clsv-skip"><input type="checkbox" class="clsv-skip-input" value="1"><span class="clsv-box">
+							<?php foreach ( clsv_skip_labels() as $code => $text ) : ?>
+								<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $text ); ?></span>
+							<?php endforeach; ?>
+						</span></label>
 					<?php endif; ?>
 				</fieldset>
 				<?php endforeach; ?>

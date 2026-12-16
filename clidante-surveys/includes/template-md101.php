@@ -21,6 +21,7 @@ function clsv_md101_questions() {
 			'type'     => $type,
 			'section'  => $section,
 			'required' => false,
+			'skip'     => true,
 			'labels'   => array( 'it' => $it, 'en' => $en, 'fr' => $fr, 'de' => $de ),
 			'options'  => $options,
 		);

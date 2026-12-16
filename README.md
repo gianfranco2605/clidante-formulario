@@ -15,6 +15,7 @@ L'insegnante crea e modifica i questionari dalla bacheca, gli studenti li compil
 - **Percorso degli studenti**: quanti aprono il link, iniziano, arrivano a ogni parte e inviano, con il tasso di completamento e il punto in cui si perdono più studenti. Solo contatori anonimi per giorno: niente cookie, IP o identificativi (un segno nella sessione della scheda evita di contare due volte chi ricarica la pagina).
 - **Prove separate dai dati veri**: «Apri come prova» (`?prova=1`, solo per chi gestisce i questionari) invia risposte segnate come prova, escluse da statistiche ed export e senza contare nel percorso; si eliminano con un pulsante nelle Statistiche. I dati veri non si cancellano da lì: solo l'amministratore può eliminare per data.
 - **Pagina senza header e footer**: il link `/q/codice/` è una pagina a sé (logo del tema + modulo), indipendente da pagine, tema e WPML (niente prefisso della lingua).
+- **«Preferisco non rispondere»**: casella opzionale su ogni domanda (accesa di default, spegnibile nel builder); salvata come segnaposto, esclusa da medie e percentuali, contata a parte nelle statistiche e indicata come «Non risponde» nell'export.
 - **Lingue per questionario**: casella per ogni lingua nelle impostazioni del questionario; con una lingua sola i pulsanti spariscono.
 - **Export CSV** pronto per Excel (UTF-8, separatore `;`, protezione dalle formule).
 - **Ruolo "Insegnante questionari"**: gestisce solo i questionari, non il resto del sito. Entra in bacheca anche con WooCommerce attivo (che normalmente la blocca a chi non scrive articoli) e, per i nuovi utenti, la bacheca è in italiano.
@@ -49,4 +50,4 @@ Creato da [ElPuas Digital Crafts](https://elpuasdigitalcrafts.com/). Licenza GPL
 Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
 
 ## Stato
-Versione 0.9.1, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito vero; l'ottimizzazione non gira sul server di prova), Complianz e Solid Security attivi. Da fare: revisione dei testi FR/DE e prova sul sito vero da una finestra in incognito.
+Versione 0.9.2, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito vero; l'ottimizzazione non gira sul server di prova), Complianz e Solid Security attivi. Da fare: revisione dei testi FR/DE e prova sul sito vero da una finestra in incognito.

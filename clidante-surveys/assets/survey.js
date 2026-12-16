@@ -90,6 +90,8 @@
 
 		function readValue(q) {
 			var type = q.getAttribute('data-type');
+			var sk = q.querySelector('.clsv-skip-input');
+			if (sk && sk.checked) { return '__skip'; }
 			if (type === 'multichoice') {
 				var list = toArray(q.querySelectorAll('input:checked')).map(function (i) { return i.value; });
 				return list.length ? list : null;
@@ -207,6 +209,28 @@
 			if (q) { hit('start'); }
 			if (q && q.classList.contains('has-error') && readValue(q) !== null) { q.classList.remove('has-error'); }
 		}
+		// «Preferisco non rispondere»: svuota la domanda; se poi si risponde, la casella si toglie da sola.
+		form.addEventListener('change', function (e) {
+			var q = e.target.closest ? e.target.closest('.clsv-q') : null;
+			if (!q) { return; }
+			var sk = q.querySelector('.clsv-skip-input');
+			if (!sk) { return; }
+			if (e.target === sk) {
+				if (sk.checked) {
+					toArray(q.querySelectorAll('input, textarea')).forEach(function (f) {
+						if (f === sk) { return; }
+						if (f.type === 'radio' || f.type === 'checkbox') { f.checked = false; } else { f.value = ''; }
+					});
+				}
+			} else if (sk.checked) {
+				sk.checked = false;
+			}
+		});
+		form.addEventListener('input', function (e) {
+			var q = e.target.closest ? e.target.closest('.clsv-q') : null;
+			var sk = q ? q.querySelector('.clsv-skip-input') : null;
+			if (sk && e.target !== sk && sk.checked && e.target.value) { sk.checked = false; }
+		});
 		form.addEventListener('change', clearError);
 		form.addEventListener('input', clearError);
 

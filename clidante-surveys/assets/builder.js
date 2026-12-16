@@ -38,7 +38,7 @@
 				prev = sec;
 			}
 			items.push({
-				kind: 'q', key: q.key, type: q.type, required: !!q.required,
+				kind: 'q', key: q.key, type: q.type, required: !!q.required, skip: q.skip !== false,
 				labels: Object.assign(emptyLabels(), q.labels || {}),
 				options: (q.options || []).map(function (o) { return { value: o.value, labels: Object.assign(emptyLabels(), o.labels || {}) }; })
 			});
@@ -51,7 +51,7 @@
 		var sec = emptyLabels();
 		items.forEach(function (it) {
 			if (it.kind === 'section') { sec = it.labels; return; }
-			out.push({ key: it.key, type: it.type, required: it.required, section: sec, labels: it.labels, options: it.options });
+			out.push({ key: it.key, type: it.type, required: it.required, skip: it.skip !== false, section: sec, labels: it.labels, options: it.options });
 		});
 		store.value = JSON.stringify(out);
 	}
@@ -109,11 +109,14 @@
 		});
 		var req = el('input', { type: 'checkbox', onchange: function (e) { it.required = e.target.checked; serialize(); } });
 		req.checked = it.required;
+		var skp = el('input', { type: 'checkbox', onchange: function (e) { it.skip = e.target.checked; serialize(); } });
+		skp.checked = it.skip !== false;
 
 		var body = [
 			el('div', { class: 'clsv-b-head' }, [
 				el('strong', { text: num + '.' }), typeSel,
 				el('label', {}, [req, document.createTextNode(' Obbligatoria')]),
+				el('label', { title: 'Mostra «Preferisco non rispondere» sotto la domanda' }, [skp, document.createTextNode(' Permetti di non rispondere')]),
 				toolbar(i)
 			]),
 			labelInput(it, 'Testo della domanda (' + cfg.languages[lang] + ')')
@@ -170,7 +173,7 @@
 		}
 		root.appendChild(el('p', { class: 'clsv-b-add' }, [
 			el('button', { type: 'button', class: 'button button-primary', text: '+ Domanda', onclick: function () {
-				items.push({ kind: 'q', key: rid('q_'), type: 'rating', required: false, labels: emptyLabels(), options: [] }); render();
+				items.push({ kind: 'q', key: rid('q_'), type: 'rating', required: false, skip: true, labels: emptyLabels(), options: [] }); render();
 			} }),
 			el('button', { type: 'button', class: 'button', text: '+ Sezione (nuova pagina)', onclick: function () {
 				items.push({ kind: 'section', labels: emptyLabels() }); render();
