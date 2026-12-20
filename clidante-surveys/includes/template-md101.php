@@ -12,8 +12,8 @@ function clsv_md101_questions() {
 	$s1 = array( 'it' => 'Dati personali', 'en' => 'Personal information', 'fr' => 'Données personnelles', 'de' => 'Persönliche Angaben' );
 	$s2 = array( 'it' => 'Valutazione del corso e del metodo', 'en' => 'Course & teaching method', 'fr' => 'Évaluation du cours et de la méthode', 'de' => 'Bewertung des Kurses und der Methode' );
 	$s3 = array( 'it' => 'Valutazione dei docenti', 'en' => 'Evaluation of the teachers', 'fr' => 'Évaluation des enseignants', 'de' => 'Bewertung der Lehrkräfte' );
-	$s4 = array( 'it' => 'Valutazione staff direttivo', 'en' => 'Evaluation of the staff direction', 'fr' => 'Évaluation de la direction', 'de' => 'Bewertung der Schulleitung' );
-	$s5 = array( 'it' => 'Servizi extra e valutazione generale', 'en' => 'Extra services & general evaluation', 'fr' => 'Services supplémentaires et évaluation générale', 'de' => 'Zusatzleistungen und Gesamtbewertung' );
+	$s4 = array( 'it' => 'Valutazione dello staff direttivo', 'en' => 'Evaluation of the management staff', 'fr' => 'Évaluation de la direction', 'de' => 'Bewertung der Schulleitung' );
+	$s5 = array( 'it' => 'Attività extra e valutazione generale', 'en' => 'Extra activities & general evaluation', 'fr' => 'Activités extra et évaluation générale', 'de' => 'Freizeitaktivitäten und Gesamtbewertung' );
 
 	$q = function ( $key, $type, $section, $it, $en, $fr, $de, $options = array() ) {
 		return array(
@@ -82,7 +82,7 @@ function clsv_md101_questions() {
 		$q( 'staff_gentilezza', 'rating', $s4, 'Gentilezza e disponibilità', 'Kindness & availability to help', 'Amabilité et disponibilité', 'Freundlichkeit und Hilfsbereitschaft' ),
 		$q( 'staff_puntualita', 'rating', $s4, 'Puntualità', 'Punctuality', 'Ponctualité', 'Pünktlichkeit' ),
 
-		$q( 'attivita_extra', 'rating', $s5, 'Valutazione servizi extra: attività extra', 'Evaluation extra services: extra activities', 'Évaluation des services supplémentaires : activités extra', 'Bewertung der Zusatzleistungen: Freizeitaktivitäten' ),
+		$q( 'attivita_extra', 'rating', $s5, 'Valutazione attività extra', 'Evaluation of extra activities', 'Évaluation des activités extra', 'Bewertung der Freizeitaktivitäten' ),
 		$q( 'costo', 'choice', $s5, 'Il costo della scuola e dei corsi è', 'The price for the school and the course is', "Le prix de l'école et des cours est", 'Der Preis für die Schule und die Kurse ist', array(
 			$o( 'economico', 'Economico', 'Cheap', 'Bon marché', 'Günstig' ),
 			$o( 'adeguato', 'Adeguato', 'Appropriate', 'Adapté', 'Angemessen' ),

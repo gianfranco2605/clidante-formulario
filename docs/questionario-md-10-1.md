@@ -67,7 +67,7 @@ Documento del questionario di qualità percepita della scuola (modulo Md-10.1), 
 ## Sezione 4: servizi e scuola
 | # | Domanda (IT / EN) | Tipo |
 |---|---|---|
-| 29 | Valutazione servizi extra: Attività extra / Evaluation extra services: Extra activities | scala 1-5 |
+| 29 | Valutazione attività extra / Evaluation of extra activities | scala 1-5 |
 | 30 | Il costo della scuola e dei corsi è / The price for the school and the course is | scelta: Economico / Adeguato / Costoso / Molto costoso |
 | 31 | Ti piacerebbe ritornare al CLIDA in futuro? / Would you like to come back to CLIDA in the future? | sì/no |
 | 32 | Consiglieresti la scuola ad un amico? / Would you suggest our school to one of your friends? | sì/no |
@@ -81,6 +81,6 @@ Documento del questionario di qualità percepita della scuola (modulo Md-10.1), 
 - I testi sono in IT/EN; FR e DE vanno aggiunti e controllati da chi conosce le lingue.
 
 ## Da confermare con la scuola
-- Titoli delle sezioni: nel modulo originale staff e servizi extra sono un'unica sezione 4; nel plugin sono due sezioni separate.
+- Titoli delle sezioni: nel modulo originale staff e servizi extra sono un'unica sezione 4; nel plugin sono due sezioni separate: «Valutazione dello staff direttivo» (parte 4) e «Attività extra e valutazione generale» (parte 5), come chiesto dalla scuola.
 - La data di compilazione: nel plugin è salvata in automatico, quindi la domanda "Data" non serve più.
 - Si vuole mantenere il dato nazionalità/alloggio, o rendere il profilo più breve? Sono dati personali e vanno trattati con Complianz.
