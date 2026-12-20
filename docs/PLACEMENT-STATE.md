@@ -11,7 +11,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 
 ### Versions
 - [x] 0.1.0 skeleton
-- [ ] 0.2.0 builder and import
+- [x] 0.2.0 builder and import
 - [ ] 0.3.0 candidate page and grading
 - [ ] 0.4.0 candidates and manual grading
 - [ ] 0.5.0 statistics and export
@@ -29,6 +29,9 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - D6 A test with candidates cannot be trashed or deleted (its key is needed by their answers): delete the candidates first.
 - D7 The schema/roles upgrade on `admin_init` runs only for users who can activate plugins, never on AJAX.
 - D8 «Altro» is dropped from questions 40, 41, 43 (as the plan says): they keep their 3 real options.
+- D10 JSON format: `{format: "clidante-placement", version: 1, title, settings, questions[]}`; a question has `key, type, text, options, correct (index), accepted[], points, part, band, no_accent`. Points are stored in half points (integer when whole). Import creates a draft; in the edit screen a JSON file replaces the questions in the editor only (saved with «Aggiorna»).
+- D11 The generator `dev/clida-json.php` (no questions inside) turns `_privato/test-clida-domande-soluzioni.md` into `_privato/clida-85.json`, expanding the abbreviations «Completa…», «Riscrivi…», «Scegli l'alternativa…» to the full instructions. The variants in «(accettate anche: …)» become accepted answers.
+- D12 Extra admin users on the site copy for the tests: `clpt-correttore-test` (grader) and `clpt-ridotto-test` (grader with `edit_clpt_tests` denied), passwords in `_local-import/CREDENZIALI-TEST.txt`.
 - D9 phpstan is not installed on this machine: static checks are `php -l` with PHP 8.2 only.
 
 ## Defaults to confirm
@@ -54,3 +57,8 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - 0.1.0 site copy: questionnaire `/q/…/` 200 with 32 questions: OK. `insegnante` (clsv_teacher): no «Test di livello» in the menu, `edit.php?post_type=clpt_test` and `post-new.php?post_type=clpt_test` → 403 «not allowed»: OK.
 - 0.1.0 Playground: admin sees «Test di livello» menu; `correttore` logs in and lands on the tests list (200, menu present); `insegnante` → no menu, list 403: OK.
 - 0.1.0 review fixes: test with one fake attempt → delete refused; after removing the attempt → deleted: OK. `debug.log`: 0 lines with clpt.
+- 0.2.0 `php dev/clida-json.php`: 85 questions, 100 points (63 choice, 17 short, 5 long), 0 errors; bands A1 15, A2 18, B1 20, B2 14, C1 19, C2 14 points.
+- 0.2.0 site copy: import of `clida-85.json` → 85 questions, max 100, 85/85 identical to the JSON; independent check of the DB against the private markdown: 85 match, 0 mismatch. Export → import → export: identical. Example test created (5 questions, 6 points).
+- 0.2.0 site copy (HTTP): grader → list 200, builder 200, export with nonce 200 (85 questions), bad nonce 403. Grader with `edit_clpt_tests` denied → list 403, edit blocked (WooCommerce redirect), import 403. `insegnante` → list 403, edit 403, export 403.
+- 0.2.0 Playground: blueprint creates and publishes the example test; builder: add a short question with «sarà / sara», save → 6 questions, 7 points, accents kept.
+- 0.2.0 review fixes: `type` as array/object no longer fatal; nested `langs` ignored; title with apostrophe and backslash survives export → import; import errors shown from a fixed list (an arbitrary `clpt_error` text is not displayed); round-trip and md check rerun: OK. `debug.log`: 0 lines with clpt.

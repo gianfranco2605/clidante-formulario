@@ -61,10 +61,13 @@ Versione 0.9.4, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito 
 
 # Test di livello (`clidante-placement`)
 
-Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.1.0, in sviluppo: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`.
+Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.2.0, in sviluppo: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`.
 
 - **Tipo di contenuto «Test di livello»** (`clpt_test`), privato e fuori dalle API REST, con permessi propri.
 - **Tabelle** `clpt_attempts` (un candidato che invia) e `clpt_answers` (le sue risposte). Nessun IP, nessun user agent.
 - **Ruolo «Correttore test di livello»** (`clpt_grader`): gestisce i test, vede le statistiche, vede e corregge i candidati; l'eliminazione dei candidati resta all'amministratore. Il ruolo «Insegnante questionari» non riceve nessun permesso del test.
 - **Disinstallazione**: elimina solo test, tabelle, ruolo, permessi e opzioni `clpt_`; per conservarli, `define( 'CLPT_KEEP_DATA', true );` in `wp-config.php`. Il questionario non viene toccato.
+- **Costruttore del test**: domande a scelta singola (con la risposta giusta), a risposta breve (con le risposte accettate e, se serve, «accetta anche senza accento») e a risposta lunga (corrette a mano); punti a mezzi punti, parte della pagina e fascia (A1…C2) per ogni domanda; riordina, duplica, elimina.
+- **Impostazioni per test**: lingue dell'interfaccia (IT/EN), testo introduttivo, informativa con versione e link alla privacy policy, messaggio finale, cosa vede il candidato alla fine (di serie solo «grazie»), soglie del livello stimato, livelli assegnabili, mesi di conservazione.
+- **Importa ed esporta in JSON** (il file contiene le soluzioni: non va pubblicato); test di esempio con 5 domande inventate in `clidante-placement/examples/`.
 - **Domande vere**: non sono nel repository. Il file JSON con le domande della scuola si prepara in locale e si importa dalla bacheca.
