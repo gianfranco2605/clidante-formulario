@@ -303,7 +303,7 @@ function clsv_shortcode( $atts ) {
 					<?php else : ?>
 						<textarea name="<?php echo esc_attr( $q['key'] ); ?>" rows="3" maxlength="2000"></textarea>
 					<?php endif; ?>
-					<?php if ( ! empty( $q['skip'] ) ) : ?>
+					<?php if ( ! empty( $q['skip'] ) && empty( $q['required'] ) ) : ?>
 						<label class="clsv-skip"><input type="checkbox" class="clsv-skip-input" value="1"><span class="clsv-box">
 							<?php foreach ( clsv_skip_labels() as $code => $text ) : ?>
 								<span class="clsv-t" lang="<?php echo esc_attr( $code ); ?>" data-l="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $text ); ?></span>

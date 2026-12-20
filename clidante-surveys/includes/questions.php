@@ -88,7 +88,8 @@ function clsv_sanitize_questions( $questions ) {
 			'section'  => clsv_clean_labels( isset( $q['section'] ) && is_array( $q['section'] ) ? $q['section'] : array() ),
 			'required' => ! empty( $q['required'] ),
 			// «Preferisco non rispondere»: acceso se non indicato (anche per i questionari già esistenti).
-			'skip'     => ! isset( $q['skip'] ) || ! empty( $q['skip'] ),
+			// Obbligatoria e «Preferisco non rispondere» si escludono: se è obbligatoria, la scelta non c'è.
+			'skip'     => empty( $q['required'] ) && ( ! isset( $q['skip'] ) || ! empty( $q['skip'] ) ),
 			'labels'   => clsv_clean_labels( isset( $q['labels'] ) ? $q['labels'] : array() ),
 			'options'  => array(),
 		);

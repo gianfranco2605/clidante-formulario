@@ -38,7 +38,7 @@
 				prev = sec;
 			}
 			items.push({
-				kind: 'q', key: q.key, type: q.type, required: !!q.required, skip: q.skip !== false,
+				kind: 'q', key: q.key, type: q.type, required: false, skip: q.skip !== false,
 				labels: Object.assign(emptyLabels(), q.labels || {}),
 				options: (q.options || []).map(function (o) { return { value: o.value, labels: Object.assign(emptyLabels(), o.labels || {}) }; })
 			});
@@ -107,15 +107,14 @@
 			if (t === it.type) { o.selected = true; }
 			typeSel.appendChild(o);
 		});
-		var req = el('input', { type: 'checkbox', onchange: function (e) { it.required = e.target.checked; serialize(); } });
-		req.checked = it.required;
+		// La scuola non vuole domande obbligatorie: resta solo «Permetti di non rispondere».
+		it.required = false;
 		var skp = el('input', { type: 'checkbox', onchange: function (e) { it.skip = e.target.checked; serialize(); } });
 		skp.checked = it.skip !== false;
 
 		var body = [
 			el('div', { class: 'clsv-b-head' }, [
 				el('strong', { text: num + '.' }), typeSel,
-				el('label', {}, [req, document.createTextNode(' Obbligatoria')]),
 				el('label', { title: 'Mostra «Preferisco non rispondere» sotto la domanda' }, [skp, document.createTextNode(' Permetti di non rispondere')]),
 				toolbar(i)
 			]),

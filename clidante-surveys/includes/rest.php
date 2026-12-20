@@ -138,7 +138,7 @@ function clsv_rest_submit( WP_REST_Request $request ) {
 		$txt = null;
 
 		// «Preferisco non rispondere»: si salva solo il segnaposto, mai un valore.
-		if ( '__skip' === $raw && ! empty( $q['skip'] ) ) {
+		if ( '__skip' === $raw && ! empty( $q['skip'] ) && empty( $q['required'] ) ) {
 			$rows[] = array( $key, null, '__skip' );
 			continue;
 		}
