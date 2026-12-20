@@ -1,0 +1,56 @@
+# PLACEMENT-STATE: build log of `clidante-placement`
+
+State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no questions, no keys.
+
+## Checklist
+
+### 0. Setup
+- [x] 0.1 Branch `placement/dev` from a clean `main`. Create `docs/PLACEMENT-STATE.md`.
+- [x] 0.2 `wp-test` mount in `.claude/launch.json`, `dev/blueprint-placement.json`.
+- [x] 0.3 Site copy: DB backup, symlink, `/t/` check.
+
+### Versions
+- [x] 0.1.0 skeleton
+- [ ] 0.2.0 builder and import
+- [ ] 0.3.0 candidate page and grading
+- [ ] 0.4.0 candidates and manual grading
+- [ ] 0.5.0 statistics and export
+- [ ] 0.6.0 privacy and docs
+- [ ] 1.0.0 final pass (whole path, cross-checks, `php -l`, zip, site copy restored)
+- [ ] 8. Close (summary at the top, commit)
+
+## Decisions
+
+- D1 `dev/blueprint-placement.json` is a superset of `dev/blueprint.json` (CF7 with Turnstile test keys, questionnaire, `insegnante`) plus `clidante-placement`, the `correttore` user and the example test; `wp-test` in `.claude/launch.json` (git-ignored, local only) now mounts both plugins and uses it.
+- D2 Site copy: the plugin is linked with a symlink like `clidante-surveys`. Never use Plugins → Delete on the copy or in Playground (it would delete the source folder through the symlink or the mount): uninstall is tested with `wp plugin uninstall --skip-delete`.
+- D3 `debug.log` of the site copy is never empty because of other plugins (Gestpay deprecations, Elementor warnings). The check is: no line mentions `clpt` or `clidante-placement` after the tests.
+- D4 Bands for the profile follow the plan's cumulative points: 1-15 A1, 16-32 A2, 33-49 B1, 50-63 B2, 64-80 C1, 81-85 C2 (long answers). Parts of the candidate page: 1-15, 16-32, 33-49, 50-63, 64-77, 78-85. A question has both `part` and `band`.
+- D5 Estimated-level thresholds are a percentage of the test's maximum score (identical to points for the 100-point test), so the 5-question example test also gets a level.
+- D6 A test with candidates cannot be trashed or deleted (its key is needed by their answers): delete the candidates first.
+- D7 The schema/roles upgrade on `admin_init` runs only for users who can activate plugins, never on AJAX.
+- D8 «Altro» is dropped from questions 40, 41, 43 (as the plan says): they keep their 3 real options.
+- D9 phpstan is not installed on this machine: static checks are `php -l` with PHP 8.2 only.
+
+## Defaults to confirm
+
+- Before or after enrolment: unknown. The candidate page has a consent checkbox and a privacy notice whose text, version and policy link are editable per test. The default text is neutral.
+- Level rule: estimated level from editable thresholds (0-19 A1, 20-34 A2, 35-54 B1, 55-69 B2, 70-84 C1, 85-100 C2) plus a per-band profile. The assigned level is always set by a person.
+- Long answers 81-85: graded by hand by anyone with `clpt_grade`, in half points, from the candidate card.
+- After submitting: the candidate sees only «Grazie! La scuola ti contatterà» (IT/EN, editable). No score, no level.
+- Retention: 12 months by default, editable, enforced daily on the first admin visit.
+- Emails: none in v1. The Google responses are not imported.
+
+## Blocked
+
+- B1 `CLAUDE.md`: the descriptive line about the second plugin was added, but the new rules for `clidante-placement` were refused by the auto-mode classifier (editing agent instructions). Text to add by the owner under «Regole»:
+  - «Test di livello (`clidante-placement`): prefisso `clpt_` / `CLPT_`, text domain `clidante-placement`. Tratta dati personali (nome, email, studi precedenti, risposte): mai IP né user agent; nelle prove solo candidati finti (nomi inventati, email `@example.com`). Le domande vere e le soluzioni non entrano mai nel repository: stanno solo nel database del sito e in `_privato/` (escluso da git).»
+  - «I due plugin non condividono codice, tabelle, ruoli né permessi: disinstallarne uno non tocca l'altro.»
+
+## Test log
+
+- 0.3 site copy: DB backup `_local-import/backup-prima-placement-20261220-2203.sql` (370 MB) before the first write; symlink created; `/t/`: no rewrite rule starting with `t/`, no post or page with slug `t` or `test` → free.
+- 0.1.0 `php -l` (PHP 8.2.29) on every plugin file: OK.
+- 0.1.0 site copy (wp-cli): activate → 2 tables, `clpt_db_version`, role `clpt_grader` (14 caps, no delete of candidates), admin 14 clpt caps: OK. Deactivate → tables and role kept: OK. Reactivate, deactivate, uninstall → 0 `clpt` tables, 0 options, 0 roles, no clpt cap in `user_roles`, 0 `clpt_test` posts: OK. `clsv_` surveys/responses/answers (2/0/0), role `clsv_teacher` and 11 admin clsv caps unchanged: OK.
+- 0.1.0 site copy: questionnaire `/q/…/` 200 with 32 questions: OK. `insegnante` (clsv_teacher): no «Test di livello» in the menu, `edit.php?post_type=clpt_test` and `post-new.php?post_type=clpt_test` → 403 «not allowed»: OK.
+- 0.1.0 Playground: admin sees «Test di livello» menu; `correttore` logs in and lands on the tests list (200, menu present); `insegnante` → no menu, list 403: OK.
+- 0.1.0 review fixes: test with one fake attempt → delete refused; after removing the attempt → deleted: OK. `debug.log`: 0 lines with clpt.
