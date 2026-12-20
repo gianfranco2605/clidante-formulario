@@ -14,6 +14,7 @@ add_action(
 	function () {
 		add_meta_box( 'clpt-questions', __( 'Domande', 'clidante-placement' ), 'clpt_box_questions', 'clpt_test', 'normal', 'high' );
 		add_meta_box( 'clpt-settings', __( 'Impostazioni del test', 'clidante-placement' ), 'clpt_box_settings', 'clpt_test', 'normal', 'default' );
+		add_meta_box( 'clpt-link', __( 'Link per i candidati', 'clidante-placement' ), 'clpt_box_link', 'clpt_test', 'side', 'high' );
 		add_meta_box( 'clpt-tools', __( 'Riepilogo ed esportazione', 'clidante-placement' ), 'clpt_box_tools', 'clpt_test', 'side', 'default' );
 	}
 );
@@ -88,7 +89,7 @@ function clpt_box_settings( $post ) {
 	) {
 		echo '<option value="' . esc_attr( $value ) . '"' . selected( $s['show_result'], $value, false ) . '>' . esc_html( $label ) . '</option>';
 	}
-	echo '</select><p class="description">' . esc_html__( 'Il punteggio automatico non comprende le risposte lunghe, che si correggono a mano.', 'clidante-placement' ) . '</p></td></tr>';
+	echo '</select><p class="description">' . esc_html__( 'Il punteggio automatico non comprende le risposte lunghe, che si correggono a mano. Punteggio e livello si mostrano solo se la verifica anti-spam (Turnstile) è attiva: senza, uno script potrebbe scoprire le soluzioni una risposta alla volta.', 'clidante-placement' ) . '</p></td></tr>';
 
 	echo '<tr><th scope="row"><label for="clpt-s-th">' . esc_html__( 'Soglie del livello stimato', 'clidante-placement' ) . '</label></th><td><textarea id="clpt-s-th" name="clpt_thresholds" rows="7" class="small-text clpt-mono">' . esc_textarea( implode( "\n", $lines ) ) . '</textarea>';
 	echo '<p class="description">' . esc_html__( 'Una riga per livello: percentuale minima del punteggio massimo e livello (es. «35 B1»). Con un test da 100 punti la percentuale è uguale ai punti. Il livello stimato è solo un suggerimento: quello che conta lo assegna il correttore.', 'clidante-placement' ) . '</p></td></tr>';
@@ -99,6 +100,23 @@ function clpt_box_settings( $post ) {
 	echo '<tr><th scope="row"><label for="clpt-s-rm">' . esc_html__( 'Conservazione dei dati', 'clidante-placement' ) . '</label></th><td><input type="number" min="0" max="120" step="1" class="small-text" id="clpt-s-rm" name="clpt_settings[retention_months]" value="' . esc_attr( (string) $s['retention_months'] ) . '"> ' . esc_html__( 'mesi', 'clidante-placement' );
 	echo '<p class="description">' . esc_html__( 'I candidati più vecchi vengono eliminati in automatico. 0 = non eliminare mai.', 'clidante-placement' ) . '</p></td></tr>';
 	echo '</table>';
+}
+
+/**
+ * Side box: link for the candidates and test mode.
+ *
+ * @param WP_Post $post Test.
+ */
+function clpt_box_link( $post ) {
+	if ( 'publish' !== $post->post_status ) {
+		echo '<p>' . esc_html__( 'Pubblica il test per avere il link da dare ai candidati.', 'clidante-placement' ) . '</p>';
+		return;
+	}
+	$url = clpt_test_url( $post->ID );
+	echo '<p><input type="text" class="widefat" readonly value="' . esc_attr( $url ) . '" onfocus="this.select()" aria-label="' . esc_attr__( 'Link per i candidati', 'clidante-placement' ) . '"></p>';
+	echo '<p><a class="button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Apri', 'clidante-placement' ) . '</a> ';
+	echo '<a class="button" href="' . esc_url( add_query_arg( 'prova', '1', $url ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Apri come prova', 'clidante-placement' ) . '</a></p>';
+	echo '<p class="description">' . esc_html__( '«Apri come prova»: l\'invio è segnato come prova, resta fuori da statistiche ed export.', 'clidante-placement' ) . '</p>';
 }
 
 /**

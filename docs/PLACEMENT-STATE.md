@@ -12,7 +12,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 ### Versions
 - [x] 0.1.0 skeleton
 - [x] 0.2.0 builder and import
-- [ ] 0.3.0 candidate page and grading
+- [x] 0.3.0 candidate page and grading
 - [ ] 0.4.0 candidates and manual grading
 - [ ] 0.5.0 statistics and export
 - [ ] 0.6.0 privacy and docs
@@ -32,6 +32,11 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - D10 JSON format: `{format: "clidante-placement", version: 1, title, settings, questions[]}`; a question has `key, type, text, options, correct (index), accepted[], points, part, band, no_accent`. Points are stored in half points (integer when whole). Import creates a draft; in the edit screen a JSON file replaces the questions in the editor only (saved with «Aggiorna»).
 - D11 The generator `dev/clida-json.php` (no questions inside) turns `_privato/test-clida-domande-soluzioni.md` into `_privato/clida-85.json`, expanding the abbreviations «Completa…», «Riscrivi…», «Scegli l'alternativa…» to the full instructions. The variants in «(accettate anche: …)» become accepted answers.
 - D12 Extra admin users on the site copy for the tests: `clpt-correttore-test` (grader) and `clpt-ridotto-test` (grader with `edit_clpt_tests` denied), passwords in `_local-import/CREDENZIALI-TEST.txt`.
+- D13 Candidate page: «Ho finito: invia il test» asks for a second click (inline message) instead of a native confirm dialog, which some mobile browsers block. «Studi precedenti» is required (the plan lists it with name and email).
+- D14 Rate limit: 30 submissions per hour per HMAC(IP|UA) in a one-hour transient (filter `clpt_rate_limit`); the IP itself is never stored. Turnstile keys: the plugin's own (Impostazioni) or, if empty, those of Contact Form 7; the token must have action `clpt-submit`.
+- D15 `show_result` = score/level is applied only when Turnstile is active: without it, a script could probe the key one answer at a time (review 0.3.0).
+- D16 The page carries a salted stamp of the questions (`clpt_form_version`). If it differs at submit time (test edited while a candidate was taking it) the attempt is saved with an automatic internal note for the grader. Totals count only questions the test still has.
+- D17 A published test with no questions shows «Test non disponibile» and REST refuses submissions.
 - D9 phpstan is not installed on this machine: static checks are `php -l` with PHP 8.2 only.
 
 ## Defaults to confirm
@@ -62,3 +67,8 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - 0.2.0 site copy (HTTP): grader → list 200, builder 200, export with nonce 200 (85 questions), bad nonce 403. Grader with `edit_clpt_tests` denied → list 403, edit blocked (WooCommerce redirect), import 403. `insegnante` → list 403, edit 403, export 403.
 - 0.2.0 Playground: blueprint creates and publishes the example test; builder: add a short question with «sarà / sara», save → 6 questions, 7 points, accents kept.
 - 0.2.0 review fixes: `type` as array/object no longer fatal; nested `langs` ignored; title with apostrophe and backslash survives export → import; import errors shown from a fixed list (an arbitrary `clpt_error` text is not displayed); round-trip and md check rerun: OK. `debug.log`: 0 lines with clpt.
+- 0.3.0 site copy: CLIDA test (85 q) and example test published with `/t/<code>/` links; page 200 with 85 fieldsets, `no-cache` and `X-Robots-Tag: noindex`; leak check of the page source: 0 of 20 short-answer keys, no `correct`/`accepted`/`points`, radio values are indexes only.
+- 0.3.0 REST grading on 3 fake candidates (full with case/space/punctuation/é variants, half, accents removed): 86/C2, 42/B1, 17/A1 as expected; 255/255 answer statuses match an independent computation. 15 unit cases of the normalization and level boundaries: OK.
+- 0.3.0 REST guards: honeypot → fake 200, no row; no consent 400; bad email 400; email over 200 chars 400; wrong post type 404; test without questions 404 and page «Test non disponibile»; request 31 in an hour → 429; no IP in transients.
+- 0.3.0 browser (site copy, built-in browser): empty data → message; IT/EN switch; test mode submit → `is_test` 1, 3/6 B1; localStorage keeps only answers, restored after reload, cleared after submit; mobile 375 px: no horizontal overflow on any step. Playground: example test submitted with Turnstile test keys → thanks shown.
+- 0.3.0 review fixes: INSERT failure removes the attempt and returns 500; title escaped; Turnstile action checked; space before an apostrophe normalized; old form version → attempt saved with note; question removed after submit → total 2/5 instead of 3/5, restored → 3/6. Grading rerun 255/255, leak check rerun 0. `debug.log`: 0 lines with clpt.
