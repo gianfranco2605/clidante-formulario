@@ -13,7 +13,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - [x] 0.1.0 skeleton
 - [x] 0.2.0 builder and import
 - [x] 0.3.0 candidate page and grading
-- [ ] 0.4.0 candidates and manual grading
+- [x] 0.4.0 candidates and manual grading
 - [ ] 0.5.0 statistics and export
 - [ ] 0.6.0 privacy and docs
 - [ ] 1.0.0 final pass (whole path, cross-checks, `php -l`, zip, site copy restored)
@@ -37,6 +37,9 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - D15 `show_result` = score/level is applied only when Turnstile is active: without it, a script could probe the key one answer at a time (review 0.3.0).
 - D16 The page carries a salted stamp of the questions (`clpt_form_version`). If it differs at submit time (test edited while a candidate was taking it) the attempt is saved with an automatic internal note for the grader. Totals count only questions the test still has.
 - D17 A published test with no questions shows «Test non disponibile» and REST refuses submissions.
+- D18 An attempt becomes «corretto» when no answer is pending after a save by a grader; «graded by/at» are written only then. An attempt with no long answers stays «da correggere» until a grader saves it (the assigned level is a person's decision).
+- D19 WooCommerce admin access is allowed to anyone with any clpt capability (not only `edit_clpt_tests`), so a grader limited to candidates still reaches the dashboard.
+- D20 Not done (review 0.4.0, minor): a long answer graded by hand cannot be put back to «da correggere»; the list's «da correggere» badge also counts pending rows of questions removed from the test.
 - D9 phpstan is not installed on this machine: static checks are `php -l` with PHP 8.2 only.
 
 ## Defaults to confirm
@@ -72,3 +75,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - 0.3.0 REST guards: honeypot → fake 200, no row; no consent 400; bad email 400; email over 200 chars 400; wrong post type 404; test without questions 404 and page «Test non disponibile»; request 31 in an hour → 429; no IP in transients.
 - 0.3.0 browser (site copy, built-in browser): empty data → message; IT/EN switch; test mode submit → `is_test` 1, 3/6 B1; localStorage keeps only answers, restored after reload, cleared after submit; mobile 375 px: no horizontal overflow on any step. Playground: example test submitted with Turnstile test keys → thanks shown.
 - 0.3.0 review fixes: INSERT failure removes the attempt and returns 500; title escaped; Turnstile action checked; space before an apostrophe normalized; old form version → attempt saved with note; question removed after submit → total 2/5 instead of 3/5, restored → 3/6. Grading rerun 255/255, leak check rerun 0. `debug.log`: 0 lines with clpt.
+- 0.4.0 site copy (HTTP as `clpt-correttore-test`): 5 fake candidates (finta21-25) graded: long answers in half points (decimal comma accepted), override of a wrong choice to full points, override of a right one to 0 and back with «torna alla correzione automatica», partial grading then completion, value over the maximum clamped. Totals 91 / 68 / 46.5 / 37.5 / 10, statuses, assigned levels, grader and date all as computed by hand. Non-numeric points ignored; partial save keeps graded_by empty.
+- 0.4.0 filters: status, estimated, assigned (incl. «non ancora»), test, kind, search (case-insensitive), dates, array parameters → expected counts, no errors.
+- 0.4.0 delete: grader → no checkbox or button for real candidates; direct POST with a valid nonce on a real one or real+test mix → 403, rows kept; bad nonce 403; test attempt → deleted. Grader without `edit_clpt_tests` → list 200 (after D19), delete 403. `insegnante` → list, card, grade and delete all 403. Admin deletes a fake real candidate from the card in the browser → attempt and answers gone.
+- 0.4.0 review fixes: deleted test blocks grading instead of zeroing totals; pending counted only for current questions; duplicate check without LOWER() (column is `_ci`); pagination drops notices; array ids ignored. Rerun of partial and full grading: OK. `debug.log`: 0 lines with clpt.

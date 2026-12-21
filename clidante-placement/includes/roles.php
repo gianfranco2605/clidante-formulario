@@ -91,8 +91,12 @@ add_filter(
  * @return bool
  */
 function clpt_allow_grader_admin( $block ) {
-	if ( $block && current_user_can( 'edit_clpt_tests' ) ) {
-		return false;
+	if ( $block ) {
+		foreach ( array( 'edit_clpt_tests', 'clpt_view_candidates', 'clpt_view_stats', 'clpt_grade' ) as $cap ) {
+			if ( current_user_can( $cap ) ) {
+				return false;
+			}
+		}
 	}
 	return $block;
 }

@@ -61,7 +61,7 @@ Versione 0.9.4, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito 
 
 # Test di livello (`clidante-placement`)
 
-Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.3.0, in sviluppo: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`.
+Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.4.0, in sviluppo: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`.
 
 - **Tipo di contenuto «Test di livello»** (`clpt_test`), privato e fuori dalle API REST, con permessi propri.
 - **Tabelle** `clpt_attempts` (un candidato che invia) e `clpt_answers` (le sue risposte). Nessun IP, nessun user agent.
@@ -74,4 +74,5 @@ Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.3.0
 - **Correzione sul server**: scelte per indice; risposte brevi senza differenza di maiuscole, spazi, apostrofi tipografici, é/è e punteggiatura finale, accenti ignorati solo dove la domanda lo permette; risposte lunghe «da correggere». Livello stimato dalle soglie; quello assegnato lo decide sempre una persona.
 - **Antispam**: campo trappola, limite di 30 invii l'ora per browser (solo un'impronta cifrata, mai l'IP; filtro `clpt_rate_limit`), Cloudflare Turnstile con le chiavi di Contact Form 7 o con chiavi proprie in «Impostazioni». Punteggio o livello a fine test si mostrano solo con Turnstile attivo.
 - **Modalità prova** (`?prova=1`, solo per chi gestisce i test): l'invio è segnato come prova e resta fuori da statistiche ed export.
+- **Candidati**: elenco con filtri (test, stato, livello stimato e assegnato, date, candidati veri o prove, ricerca per nome o email), segnalazione delle email doppie e delle risposte da correggere; scheda del candidato con dati, punti, profilo per fascia, risposte con soluzione, correzione a mezzi punti delle risposte lunghe e modifica dei punti di qualsiasi domanda (con ritorno alla correzione automatica), livello assegnato, nota interna, chi ha corretto e quando, stampa. Eliminare candidati veri richiede il permesso `clpt_delete_candidates` (di serie solo l'amministratore); le prove le elimina anche chi gestisce i test.
 - **Domande vere**: non sono nel repository. Il file JSON con le domande della scuola si prepara in locale e si importa dalla bacheca.
