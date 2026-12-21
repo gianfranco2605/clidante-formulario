@@ -4,12 +4,11 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 
 ## Riepilogo (fine del loop, 21/12/2026)
 
-- Versioni sul ramo `placement/dev` (solo locale, nessun push): 0.1.0 `f04b404`, 0.2.0 `138da87`, 0.3.0 `290779b`, 0.4.0 `30aaf5b`, 0.5.0 `14f01f6`, 0.6.0 `851a5eb`, 1.0.0 `3faf6d2`. Pacchetto: `dist/clidante-placement-1.0.0.zip` (non versionato, senza domande vere).
+- Versioni sul ramo `placement/dev` (pubblicato con PR): 0.1.0 `f04b404`, 0.2.0 `84f1c25`, 0.3.0 `2e84d63`, 0.4.0 `9c3cfed`, 0.5.0 `19e1cbc`, 0.6.0 `6ec0caa`, 1.0.0 `f5681df`, 1.0.1 (casella «Anche correttore test di livello» nel profilo utente). Pacchetto: `dist/clidante-placement-1.0.1.zip` (non versionato, senza domande vere).
 - Ogni versione: `php -l`, prove su Playground e sulla copia del sito con dati finti, revisione indipendente, correzioni riprovate. Dettagli nel «Test log».
 - Bloccato (B1): le regole del nuovo plugin in `CLAUDE.md` non sono state scritte (modifica rifiutata dal controllo automatico). Il testo da aggiungere è sotto «Blocked».
 - Da confermare con la scuola: i punti di «Defaults to confirm» (informativa, soglie dei livelli, correzione delle lunghe, cosa vede il candidato, conservazione 12 mesi, nessuna email). Anche D24 (0 mesi = mai cancellare) e D29 (punti con la virgola nei browser in inglese).
-- Da decidere prima del push: il commit `138da87` contiene ancora le tre consegne generiche del generatore, spostate in `_privato/` dalla 1.0.0 (D28).
-- Cosa resta al proprietario: rivedere il ramo; fare push e PR; fare un backup del sito vero; installare lo zip seguendo `docs/installazione-test-di-livello.md`; importare `_privato/clida-85.json`; dare il ruolo ai correttori.
+- Cosa resta al proprietario: rivedere e unire la PR; fare un backup del sito vero; installare lo zip seguendo `docs/installazione-test-di-livello.md`; importare `_privato/clida-85.json`; dare il ruolo ai correttori.
 - La copia del sito è stata ripristinata dal backup e il plugin è inattivo. Dopo l'import il primo caricamento di ogni pagina è molto lento (80-90 s), poi torna normale.
 
 ## Checklist
@@ -57,7 +56,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - D25 Purge: daily WP-Cron event plus a fallback on the first dashboard visit of a day by staff with `clpt_view_candidates` (the school site may have cron off). Test attempts follow the same rule.
 - D26 Notice: when the text changes and the version is left as it was, the version moves on by itself (1 → 2, «a» → «a.1»); every version's text is kept in the test (`_clpt_notice_history`) and the candidate card shows the text the candidate accepted.
 - D27 Guides: `docs/guida-correttori.md` (staff) and `docs/installazione-test-di-livello.md` (installation of the new zip), in Italian, like the existing docs.
-- D28 `dev/clida-json.php` (0.2.0) held the three generic instructions used to expand «Completa…», «Riscrivi…», «Scegli l'alternativa…» (no question, option or key). In 1.0.0 they moved to `_privato/clida-espansioni.json`; the regenerated JSON is byte-identical. Commit 138da87 still contains them in history: the owner decides whether that matters before pushing.
+- D28 `dev/clida-json.php` (0.2.0) held the three generic instructions used to expand «Completa…», «Riscrivi…», «Scegli l'alternativa…» (no question, option or key). In 1.0.0 they moved to `_privato/clida-espansioni.json`; the regenerated JSON is byte-identical. Before the first push (owner's choice) the unpublished branch was rewritten so that no commit contains them: the tip is byte-identical, hashes from 0.2.0 on changed.
 - D29 Points in the candidate card are a number field: a browser in English does not accept «2,5» there (it sends nothing and the answer stays to grade), an Italian one does; the server accepts both «2,5» and «2.5».
 - D9 phpstan is not installed on this machine: static checks are `php -l` with PHP 8.2 only.
 
