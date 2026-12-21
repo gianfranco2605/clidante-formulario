@@ -2,6 +2,16 @@
 
 State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no questions, no keys.
 
+## Riepilogo (fine del loop, 21/12/2026)
+
+- Versioni sul ramo `placement/dev` (solo locale, nessun push): 0.1.0 `f04b404`, 0.2.0 `138da87`, 0.3.0 `290779b`, 0.4.0 `30aaf5b`, 0.5.0 `14f01f6`, 0.6.0 `851a5eb`, 1.0.0 `3faf6d2`. Pacchetto: `dist/clidante-placement-1.0.0.zip` (non versionato, senza domande vere).
+- Ogni versione: `php -l`, prove su Playground e sulla copia del sito con dati finti, revisione indipendente, correzioni riprovate. Dettagli nel «Test log».
+- Bloccato (B1): le regole del nuovo plugin in `CLAUDE.md` non sono state scritte (modifica rifiutata dal controllo automatico). Il testo da aggiungere è sotto «Blocked».
+- Da confermare con la scuola: i punti di «Defaults to confirm» (informativa, soglie dei livelli, correzione delle lunghe, cosa vede il candidato, conservazione 12 mesi, nessuna email). Anche D24 (0 mesi = mai cancellare) e D29 (punti con la virgola nei browser in inglese).
+- Da decidere prima del push: il commit `138da87` contiene ancora le tre consegne generiche del generatore, spostate in `_privato/` dalla 1.0.0 (D28).
+- Cosa resta al proprietario: rivedere il ramo; fare push e PR; fare un backup del sito vero; installare lo zip seguendo `docs/installazione-test-di-livello.md`; importare `_privato/clida-85.json`; dare il ruolo ai correttori.
+- La copia del sito è stata ripristinata dal backup e il plugin è inattivo. Dopo l'import il primo caricamento di ogni pagina è molto lento (80-90 s), poi torna normale.
+
 ## Checklist
 
 ### 0. Setup
@@ -17,7 +27,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - [x] 0.5.0 statistics and export
 - [x] 0.6.0 privacy and docs
 - [x] 1.0.0 final pass (whole path, cross-checks, `php -l`, zip, site copy restored)
-- [ ] 8. Close (summary at the top, commit)
+- [x] 8. Close (summary at the top, commit)
 
 ## Decisions
 
