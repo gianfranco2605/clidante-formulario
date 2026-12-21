@@ -18,3 +18,4 @@
 .clpt-mono { font-family: Consolas, Monaco, monospace; width: 8em; }
 .clpt-types { margin: 0 0 0 1.2em; list-style: disc; }
 .clpt-list-tools form { margin: 0; }
+.clpt-qr svg { display: block; max-width: 100%; height: auto; border: 1px solid #dcdcde; }

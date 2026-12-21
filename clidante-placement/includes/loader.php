@@ -24,4 +24,6 @@ if ( is_admin() ) {
 	require_once CLPT_DIR . 'includes/builder.php';
 	require_once CLPT_DIR . 'includes/settings.php';
 	require_once CLPT_DIR . 'includes/candidates.php';
+	require_once CLPT_DIR . 'includes/qr.php';
+	require_once CLPT_DIR . 'includes/stats.php';
 }

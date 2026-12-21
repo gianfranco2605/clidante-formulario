@@ -14,7 +14,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - [x] 0.2.0 builder and import
 - [x] 0.3.0 candidate page and grading
 - [x] 0.4.0 candidates and manual grading
-- [ ] 0.5.0 statistics and export
+- [x] 0.5.0 statistics and export
 - [ ] 0.6.0 privacy and docs
 - [ ] 1.0.0 final pass (whole path, cross-checks, `php -l`, zip, site copy restored)
 - [ ] 8. Close (summary at the top, commit)
@@ -40,6 +40,9 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - D18 An attempt becomes «corretto» when no answer is pending after a save by a grader; «graded by/at» are written only then. An attempt with no long answers stays «da correggere» until a grader saves it (the assigned level is a person's decision).
 - D19 WooCommerce admin access is allowed to anyone with any clpt capability (not only `edit_clpt_tests`), so a grader limited to candidates still reaches the dashboard.
 - D20 Not done (review 0.4.0, minor): a long answer graded by hand cannot be put back to «da correggere»; the list's «da correggere» badge also counts pending rows of questions removed from the test.
+- D21 Statistics: percentiles as Excel PERCENTILE.INC; histogram in 20 bins of 5% of the maximum; «% correct» counts only answered questions and leaves long questions out (they show mean points and how many are still to grade); short answers are grouped as the grading sees them.
+- D22 QR code: own encoder in `includes/qr.php` (byte mode, level M, versions 1-10, links up to 213 bytes), SVG, no outside service.
+- D23 Not done (review 0.5.0): «Ricorreggi tutti» runs a few queries per candidate; with thousands of candidates it may need a long request.
 - D9 phpstan is not installed on this machine: static checks are `php -l` with PHP 8.2 only.
 
 ## Defaults to confirm
@@ -79,3 +82,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - 0.4.0 filters: status, estimated, assigned (incl. «non ancora»), test, kind, search (case-insensitive), dates, array parameters → expected counts, no errors.
 - 0.4.0 delete: grader → no checkbox or button for real candidates; direct POST with a valid nonce on a real one or real+test mix → 403, rows kept; bad nonce 403; test attempt → deleted. Grader without `edit_clpt_tests` → list 200 (after D19), delete 403. `insegnante` → list, card, grade and delete all 403. Admin deletes a fake real candidate from the card in the browser → attempt and answers gone.
 - 0.4.0 review fixes: deleted test blocks grading instead of zeroing totals; pending counted only for current questions; duplicate check without LOWER() (column is `_ci`); pagination drops notices; array ids ignored. Rerun of partial and full grading: OK. `debug.log`: 0 lines with clpt.
+- 0.5.0 site copy: dedicated test «Statistiche (finto)» (85 questions imported from the private file), 25 fake candidates submitted with answers built in advance (some stop early) plus one test attempt. Every number of `clpt_compute_stats` matches an independent computation: n, mean, median, min, max, 25/75/90th percentiles, 20 histogram bins, estimated levels, «last question» median, answered/correct/% for 80 questions, option counts, points per band; most-missed list identical. Test attempt excluded.
+- 0.5.0 «Accetta questa variante» as grader: variant added, 8 totals changed, 0 estimated and 0 assigned levels changed; more variants accepted → 20 totals and 5 estimated levels changed, assigned levels unchanged (all 25). A variant already accepted in another spelling is not added again and offers no button. «Ricorreggi tutti» → 27 regraded. Stats rerun after the fixes against the current key: all match.
+- 0.5.0 CSV: BOM, `text/csv`, filename with `filename*`; cells starting with = + - @ are prefixed (0 left); text with `\"`, «;» and new lines keeps 183 columns on every row. Stats page shows no candidate names. `insegnante` → stats page and all four actions 403; grader without `edit_clpt_tests` → stats 200, regrade 403; bad nonce 403.
+- 0.5.0 QR: 4 strings (9 to 150 bytes, versions 1-8) and the test link decoded by Chrome's BarcodeDetector in the built-in browser. `debug.log`: 0 lines with clpt.

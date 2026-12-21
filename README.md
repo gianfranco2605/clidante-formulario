@@ -61,7 +61,7 @@ Versione 0.9.4, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito 
 
 # Test di livello (`clidante-placement`)
 
-Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.4.0, in sviluppo: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`.
+Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.5.0, in sviluppo: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`.
 
 - **Tipo di contenuto «Test di livello»** (`clpt_test`), privato e fuori dalle API REST, con permessi propri.
 - **Tabelle** `clpt_attempts` (un candidato che invia) e `clpt_answers` (le sue risposte). Nessun IP, nessun user agent.
@@ -75,4 +75,7 @@ Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.4.0
 - **Antispam**: campo trappola, limite di 30 invii l'ora per browser (solo un'impronta cifrata, mai l'IP; filtro `clpt_rate_limit`), Cloudflare Turnstile con le chiavi di Contact Form 7 o con chiavi proprie in «Impostazioni». Punteggio o livello a fine test si mostrano solo con Turnstile attivo.
 - **Modalità prova** (`?prova=1`, solo per chi gestisce i test): l'invio è segnato come prova e resta fuori da statistiche ed export.
 - **Candidati**: elenco con filtri (test, stato, livello stimato e assegnato, date, candidati veri o prove, ricerca per nome o email), segnalazione delle email doppie e delle risposte da correggere; scheda del candidato con dati, punti, profilo per fascia, risposte con soluzione, correzione a mezzi punti delle risposte lunghe e modifica dei punti di qualsiasi domanda (con ritorno alla correzione automatica), livello assegnato, nota interna, chi ha corretto e quando, stampa. Eliminare candidati veri richiede il permesso `clpt_delete_candidates` (di serie solo l'amministratore); le prove le elimina anche chi gestisce i test.
+- **Statistiche** (solo candidati veri, nessun nome): media, mediana, intervallo, percentili, distribuzione dei punteggi, livelli stimati e assegnati, punti per fascia, fin dove arrivano i candidati, domande con più errori, giuste e scelte per ogni domanda. «Accetta questa variante» sulle risposte brevi e «Ricorreggi tutti» ricorreggono i candidati senza toccare le correzioni a mano né il livello assegnato.
+- **Esportazioni CSV** per Excel (UTF-8, «;», protette dalle formule): statistiche per domanda e candidati con le risposte.
+- **Codice QR** del link, disegnato dal plugin (il link non passa da servizi esterni), scaricabile in SVG.
 - **Domande vere**: non sono nel repository. Il file JSON con le domande della scuola si prepara in locale e si importa dalla bacheca.

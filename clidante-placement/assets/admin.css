@@ -31,3 +31,8 @@
 	#wpcontent { margin-left: 0 !important; }
 	.clpt-answers input[type="number"] { border: 0; }
 }
+.clpt-actions { margin: 10px 0; }
+.clpt-opts { margin: 0; }
+.clpt-opts li { margin: 0 0 2px; }
+.clpt-qcell { max-width: 420px; }
+.clpt-qr svg { display: block; max-width: 100%; height: auto; border: 1px solid #dcdcde; }

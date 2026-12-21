@@ -117,6 +117,12 @@ function clpt_box_link( $post ) {
 	echo '<p><a class="button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'Apri', 'clidante-placement' ) . '</a> ';
 	echo '<a class="button" href="' . esc_url( add_query_arg( 'prova', '1', $url ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Apri come prova', 'clidante-placement' ) . '</a></p>';
 	echo '<p class="description">' . esc_html__( '«Apri come prova»: l\'invio è segnato come prova, resta fuori da statistiche ed export.', 'clidante-placement' ) . '</p>';
+	// QR code drawn here: the link is not sent to any outside service.
+	$svg = clpt_qr_svg( $url, 200, __( 'Codice QR del link per i candidati', 'clidante-placement' ) );
+	if ( $svg ) {
+		echo '<div class="clpt-qr">' . $svg . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from numbers and an escaped label.
+		echo '<p><a class="button" download="qr-test-' . (int) $post->ID . '.svg" href="' . esc_attr( 'data:image/svg+xml;base64,' . base64_encode( clpt_qr_svg( $url, 1000 ) ) ) . '">' . esc_html__( 'Scarica il QR (SVG)', 'clidante-placement' ) . '</a></p>'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+	}
 }
 
 /**
