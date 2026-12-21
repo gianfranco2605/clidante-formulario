@@ -98,7 +98,7 @@ function clpt_box_settings( $post ) {
 	echo '<p class="description">' . esc_html__( 'Separati da virgole (es. A1, A2, B1, B1+, …).', 'clidante-placement' ) . '</p></td></tr>';
 
 	echo '<tr><th scope="row"><label for="clpt-s-rm">' . esc_html__( 'Conservazione dei dati', 'clidante-placement' ) . '</label></th><td><input type="number" min="0" max="120" step="1" class="small-text" id="clpt-s-rm" name="clpt_settings[retention_months]" value="' . esc_attr( (string) $s['retention_months'] ) . '"> ' . esc_html__( 'mesi', 'clidante-placement' );
-	echo '<p class="description">' . esc_html__( 'I candidati più vecchi vengono eliminati in automatico. 0 = non eliminare mai.', 'clidante-placement' ) . '</p></td></tr>';
+	echo '<p class="description">' . esc_html__( 'I candidati più vecchi vengono eliminati in automatico, una volta al giorno. 0 = non eliminare mai.', 'clidante-placement' ) . '</p></td></tr>';
 	echo '</table>';
 }
 

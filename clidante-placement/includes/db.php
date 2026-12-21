@@ -92,6 +92,7 @@ function clpt_activate() {
  * Deactivation: only the rewrite rules are refreshed. Data and roles stay.
  */
 function clpt_deactivate() {
+	wp_clear_scheduled_hook( 'clpt_daily_purge' );
 	flush_rewrite_rules( false );
 }
 

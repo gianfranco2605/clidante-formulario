@@ -345,9 +345,14 @@ function clpt_get_settings( $test_id ) {
  *
  * @param int   $test_id  Test.
  * @param array $settings Settings.
+ * @param bool  $history  Track the notice versions (off for a test just imported).
  */
-function clpt_save_settings( $test_id, $settings ) {
-	update_post_meta( (int) $test_id, '_clpt_settings', wp_slash( clpt_sanitize_settings( $settings ) ) );
+function clpt_save_settings( $test_id, $settings, $history = true ) {
+	$new = clpt_sanitize_settings( $settings );
+	if ( $history && function_exists( 'clpt_version_notice' ) ) {
+		$new = clpt_version_notice( clpt_get_settings( $test_id ), $new, (int) $test_id );
+	}
+	update_post_meta( (int) $test_id, '_clpt_settings', wp_slash( $new ) );
 }
 
 /**
@@ -451,7 +456,7 @@ function clpt_import_test( $json ) {
 		return $id;
 	}
 	clpt_save_questions( $id, $data['questions'] );
-	clpt_save_settings( $id, $data['settings'] );
+	clpt_save_settings( $id, $data['settings'], false );
 	if ( $data['warnings'] && get_current_user_id() ) {
 		set_transient( 'clpt_warn_' . get_current_user_id(), array_slice( $data['warnings'], 0, 20 ), 60 );
 	}

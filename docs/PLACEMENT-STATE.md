@@ -15,7 +15,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - [x] 0.3.0 candidate page and grading
 - [x] 0.4.0 candidates and manual grading
 - [x] 0.5.0 statistics and export
-- [ ] 0.6.0 privacy and docs
+- [x] 0.6.0 privacy and docs
 - [ ] 1.0.0 final pass (whole path, cross-checks, `php -l`, zip, site copy restored)
 - [ ] 8. Close (summary at the top, commit)
 
@@ -43,6 +43,10 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - D21 Statistics: percentiles as Excel PERCENTILE.INC; histogram in 20 bins of 5% of the maximum; «% correct» counts only answered questions and leaves long questions out (they show mean points and how many are still to grade); short answers are grouped as the grading sees them.
 - D22 QR code: own encoder in `includes/qr.php` (byte mode, level M, versions 1-10, links up to 213 bytes), SVG, no outside service.
 - D23 Not done (review 0.5.0): «Ricorreggi tutti» runs a few queries per candidate; with thousands of candidates it may need a long request.
+- D24 Retention: «0 months» means never delete, as the settings field has said since 0.2.0 (safer for real data). The loop's check «retention 0 → purge removes it» was therefore run as «retention 1 month on fake data dated 1-2 months ago → removed; retention 0 on data 30 months old → kept».
+- D25 Purge: daily WP-Cron event plus a fallback on the first dashboard visit of a day by staff with `clpt_view_candidates` (the school site may have cron off). Test attempts follow the same rule.
+- D26 Notice: when the text changes and the version is left as it was, the version moves on by itself (1 → 2, «a» → «a.1»); every version's text is kept in the test (`_clpt_notice_history`) and the candidate card shows the text the candidate accepted.
+- D27 Guides: `docs/guida-correttori.md` (staff) and `docs/installazione-test-di-livello.md` (installation of the new zip), in Italian, like the existing docs.
 - D9 phpstan is not installed on this machine: static checks are `php -l` with PHP 8.2 only.
 
 ## Defaults to confirm
@@ -86,3 +90,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - 0.5.0 «Accetta questa variante» as grader: variant added, 8 totals changed, 0 estimated and 0 assigned levels changed; more variants accepted → 20 totals and 5 estimated levels changed, assigned levels unchanged (all 25). A variant already accepted in another spelling is not added again and offers no button. «Ricorreggi tutti» → 27 regraded. Stats rerun after the fixes against the current key: all match.
 - 0.5.0 CSV: BOM, `text/csv`, filename with `filename*`; cells starting with = + - @ are prefixed (0 left); text with `\"`, «;» and new lines keeps 183 columns on every row. Stats page shows no candidate names. `insegnante` → stats page and all four actions 403; grader without `edit_clpt_tests` → stats 200, regrade 403; bad nonce 403.
 - 0.5.0 QR: 4 strings (9 to 150 bytes, versions 1-8) and the test link decoded by Chrome's BarcodeDetector in the built-in browser. `debug.log`: 0 lines with clpt.
+- 0.6.0 retention (site copy): example test at 1 month, «Statistiche (finto)» at 0; fake candidates dated 2 months, 1 month + 1 day, 10 days and 30 months ago; purge triggered by a grader's dashboard visit → the two older ones on the 1-month test removed with their answers, the 10-day one and the 30-month one on the «0 = never» test kept, no orphan answers; `clpt_daily_purge` scheduled.
+- 0.6.0 Tools → Export Personal Data (built-in browser, request without confirmation email, exporters run through WordPress's own AJAX): for finta21@example.com only one item, group «Test di livello», 96 fields (11 facts + 85 answers). Tools → Erase Personal Data for the same email: attempts 41 → 40, answers −85, nobody else touched. The «retained» messages on that screen come from WooCommerce and the security plugin.
+- 0.6.0 notice: text changed with the same version → 2; resave → stays 2; manual version → kept; history 1, 2, 2026-a; the card shows the accepted text in the candidate's language. Public page shows the new text.
+- 0.6.0 review fixes: purge and eraser cannot loop when a delete fails; a version already used with another text is never rewritten (reuse of «1» → 3, v1 text unchanged); an over-long version falls back to the next number; an imported test starts with no history; the exporter adds answers to questions no longer in the test. Purge rerun: OK. `debug.log`: 0 lines with clpt.

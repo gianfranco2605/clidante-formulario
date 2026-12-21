@@ -18,6 +18,7 @@ require_once CLPT_DIR . 'includes/turnstile.php';
 require_once CLPT_DIR . 'includes/rest.php';
 require_once CLPT_DIR . 'includes/form.php';
 require_once CLPT_DIR . 'includes/standalone.php';
+require_once CLPT_DIR . 'includes/privacy.php';
 
 if ( is_admin() ) {
 	require_once CLPT_DIR . 'includes/admin.php';

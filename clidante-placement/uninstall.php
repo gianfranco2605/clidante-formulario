@@ -14,6 +14,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+wp_clear_scheduled_hook( 'clpt_daily_purge' );
+
 if ( defined( 'CLPT_KEEP_DATA' ) && CLPT_KEEP_DATA ) {
 	return;
 }

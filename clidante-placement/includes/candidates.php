@@ -410,6 +410,13 @@ function clpt_candidate_card( $id ) {
 		echo '<tr><th scope="row">' . esc_html( $k ) . '</th><td>' . nl2br( esc_html( $v ) ) . '</td></tr>';
 	}
 	echo '</table>';
+	// Text of the notice in the version the candidate accepted.
+	$history = get_post_meta( $test_id, '_clpt_notice_history', true );
+	$notice  = is_array( $history ) && isset( $history[ $a['notice_version'] ]['text'] ) ? $history[ $a['notice_version'] ]['text'] : ( $settings['notice_version'] === $a['notice_version'] ? $settings['notice'] : null );
+	if ( is_array( $notice ) ) {
+		$text = isset( $notice[ $a['lang'] ] ) ? $notice[ $a['lang'] ] : reset( $notice );
+		echo '<details class="clpt-noprint"><summary>' . esc_html__( 'Testo dell\'informativa accettata', 'clidante-placement' ) . '</summary><p>' . nl2br( esc_html( (string) $text ) ) . '</p></details>';
+	}
 
 	// Score and profile.
 	$profile = clpt_band_profile( $questions, $answers );
@@ -595,15 +602,7 @@ add_action(
  * @return int Number deleted.
  */
 function clpt_delete_attempts( $ids ) {
-	global $wpdb;
-	$t   = clpt_tables();
-	$ids = array_values( array_filter( array_map( 'absint', (array) $ids ) ) );
-	if ( ! $ids ) {
-		return 0;
-	}
-	$in = implode( ',', $ids );
-	$wpdb->query( "DELETE FROM {$t['answers']} WHERE attempt_id IN ({$in})" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only.
-	return (int) $wpdb->query( "DELETE FROM {$t['attempts']} WHERE id IN ({$in})" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers only.
+	return clpt_delete_attempts_by_id( $ids );
 }
 
 add_action(

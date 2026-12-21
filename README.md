@@ -61,7 +61,7 @@ Versione 0.9.4, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito 
 
 # Test di livello (`clidante-placement`)
 
-Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.5.0, in sviluppo: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`.
+Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.6.0, in sviluppo: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`.
 
 - **Tipo di contenuto «Test di livello»** (`clpt_test`), privato e fuori dalle API REST, con permessi propri.
 - **Tabelle** `clpt_attempts` (un candidato che invia) e `clpt_answers` (le sue risposte). Nessun IP, nessun user agent.
@@ -78,4 +78,6 @@ Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.5.0
 - **Statistiche** (solo candidati veri, nessun nome): media, mediana, intervallo, percentili, distribuzione dei punteggi, livelli stimati e assegnati, punti per fascia, fin dove arrivano i candidati, domande con più errori, giuste e scelte per ogni domanda. «Accetta questa variante» sulle risposte brevi e «Ricorreggi tutti» ricorreggono i candidati senza toccare le correzioni a mano né il livello assegnato.
 - **Esportazioni CSV** per Excel (UTF-8, «;», protette dalle formule): statistiche per domanda e candidati con le risposte.
 - **Codice QR** del link, disegnato dal plugin (il link non passa da servizi esterni), scaricabile in SVG.
+- **Privacy**: cancellazione automatica dei candidati dopo i mesi di conservazione del test (una volta al giorno; 0 = mai); esportazione e cancellazione dei dati di un candidato da Strumenti → Esporta / Cancella i dati personali; testo suggerito per la privacy policy; versione dell'informativa che sale da sola quando cambia il testo, con lo storico dei testi e il testo accettato nella scheda del candidato.
+- **Guide**: `docs/guida-correttori.md` per lo staff, `docs/installazione-test-di-livello.md` per installare lo zip.
 - **Domande vere**: non sono nel repository. Il file JSON con le domande della scuola si prepara in locale e si importa dalla bacheca.
