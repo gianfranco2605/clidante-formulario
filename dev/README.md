@@ -31,4 +31,4 @@ Non usare mai Plugin → Elimina in Playground: cancellerebbe la cartella montat
 php dev/clida-json.php
 ```
 
-Scrive `_privato/clida-85.json` e stampa solo i conteggi (85 domande, 100 punti). Il file si importa da Test di livello → «Crea un test da un file JSON», solo su siti locali o sul sito vero: mai in un file versionato.
+Le consegne complete delle abbreviazioni («Completa…», «Riscrivi…», «Scegli l'alternativa…») stanno in `_privato/clida-espansioni.json` (anch'esso escluso da git). Scrive `_privato/clida-85.json` e stampa solo i conteggi (85 domande, 100 punti). Il file si importa da Test di livello → «Crea un test da un file JSON», solo su siti locali o sul sito vero: mai in un file versionato.

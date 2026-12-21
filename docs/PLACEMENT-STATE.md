@@ -16,7 +16,7 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - [x] 0.4.0 candidates and manual grading
 - [x] 0.5.0 statistics and export
 - [x] 0.6.0 privacy and docs
-- [ ] 1.0.0 final pass (whole path, cross-checks, `php -l`, zip, site copy restored)
+- [x] 1.0.0 final pass (whole path, cross-checks, `php -l`, zip, site copy restored)
 - [ ] 8. Close (summary at the top, commit)
 
 ## Decisions
@@ -47,6 +47,8 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - D25 Purge: daily WP-Cron event plus a fallback on the first dashboard visit of a day by staff with `clpt_view_candidates` (the school site may have cron off). Test attempts follow the same rule.
 - D26 Notice: when the text changes and the version is left as it was, the version moves on by itself (1 → 2, «a» → «a.1»); every version's text is kept in the test (`_clpt_notice_history`) and the candidate card shows the text the candidate accepted.
 - D27 Guides: `docs/guida-correttori.md` (staff) and `docs/installazione-test-di-livello.md` (installation of the new zip), in Italian, like the existing docs.
+- D28 `dev/clida-json.php` (0.2.0) held the three generic instructions used to expand «Completa…», «Riscrivi…», «Scegli l'alternativa…» (no question, option or key). In 1.0.0 they moved to `_privato/clida-espansioni.json`; the regenerated JSON is byte-identical. Commit 138da87 still contains them in history: the owner decides whether that matters before pushing.
+- D29 Points in the candidate card are a number field: a browser in English does not accept «2,5» there (it sends nothing and the answer stays to grade), an Italian one does; the server accepts both «2,5» and «2.5».
 - D9 phpstan is not installed on this machine: static checks are `php -l` with PHP 8.2 only.
 
 ## Defaults to confirm
@@ -94,3 +96,28 @@ State file of the loop in `docs/LOOP-PLACEMENT.md`. Versioned: no real data, no 
 - 0.6.0 Tools → Export Personal Data (built-in browser, request without confirmation email, exporters run through WordPress's own AJAX): for finta21@example.com only one item, group «Test di livello», 96 fields (11 facts + 85 answers). Tools → Erase Personal Data for the same email: attempts 41 → 40, answers −85, nobody else touched. The «retained» messages on that screen come from WooCommerce and the security plugin.
 - 0.6.0 notice: text changed with the same version → 2; resave → stays 2; manual version → kept; history 1, 2, 2026-a; the card shows the accepted text in the candidate's language. Public page shows the new text.
 - 0.6.0 review fixes: purge and eraser cannot loop when a delete fails; a version already used with another text is never rewritten (reuse of «1» → 3, v1 text unchanged); an over-long version falls back to the next number; an imported test starts with no history; the exporter adds answers to questions no longer in the test. Purge rerun: OK. `debug.log`: 0 lines with clpt.
+- 1.0.0 whole path on the site copy with `clidante-surveys` active: uninstall and fresh activation of `clidante-placement`; import of the private JSON (85 questions, 100 points) and publish; link `/t/<code>/`; a fake candidate fills the page in the built-in browser and submits (two clicks) → REST answers `{"ok":true}` only, attempt real, 16 automatic points, 2 long answers to grade; grading from the card (2.5 + 1.5), assigned level A2 and note → 20/100, «Corretto», grader and date; Statistiche (1 candidate, mean 20) and both CSV exports as grader; Tools → Erase Personal Data for that email → 0 attempts, 0 answers. `debug.log`: 0 lines with clpt.
+- 1.0.0 grading compared with Google's exact match (plan: Google counts even the capital letter) on the invented example questions:
+
+    caso                                         | Google  | plugin                
+    e3 esatta                                    | 1       | 1 correct
+    e3 maiuscola                                 | 0       | 1 correct
+    e3 punto finale                              | 0       | 1 correct
+    e3 spazi                                     | 0       | 1 correct
+    e4 accento mancante, domanda che lo permette | 0       | 1 correct
+    e4 esatta con accento                        | 1       | 1 correct
+    e4 accento acuto al posto del grave          | 0       | 0 wrong
+    e3 vuota                                     | 0       | 0 empty
+    e3 sbagliata                                 | 0       | 0 wrong
+    e5 lunga non corretta                        | 0 finché non corretta | 0 pending
+    e5 lunga vuota                               | 0 vuota | 0 empty
+    e4s accento mancante, domanda rigida         | 0       | 0 wrong
+
+- 1.0.0 cross-check «no solutions or points on the candidate side»: page source of the real test → 85 fieldsets, 0 of 20 short keys, no `correct`/`accepted`/`points`/`data-points`, radio values numeric only; REST answers are `{"ok":true}` or an error message; `wp/v2/clpt_test` and `?post_type=clpt_test` → 404; the only public route is `clidante-placement/v1/submit`.
+- 1.0.0 cross-check «`clsv_teacher` only»: her dashboard has no «Test di livello» menu or clpt link; list, new, edit, Candidati, Statistiche, Impostazioni → 403; the 10 admin-post actions of the plugin → 403.
+- 1.0.0 cross-check «uninstall one leaves the other»: uninstalling `clidante-placement` → 0 clpt tables, posts, options, roles, caps, cron; clsv tables, 2 surveys, role and 11 admin caps intact. Uninstalling `clidante-surveys` (`--skip-delete`) → clpt tables, test, candidate, grader role (14 caps), admin caps (14), cron and candidate page (200) intact. (One survey post stayed after the clsv uninstall: that is the other plugin's own behaviour, not looked into.)
+- 1.0.0 cross-check «no real candidate data»: every attempt in the copy used `@example.com`; tracked files hold only `@example.test`/`@example.com` addresses; branch diff and zip: 0 real questions, options, keys or instructions (one 9-letter common word of the default notice matched an option: false positive). `_privato/` and `_local-import/` ignored by git.
+- 1.0.0 cross-check «CF7 forms and theme hook never touched or submitted»: theme folder identical to the original copy (`diff -rq`); no request to a Contact Form 7 endpoint in the site copy's server log; no CF7 form edited.
+- 1.0.0 `php -l` (PHP 8.2.29) on all 20 PHP files of the plugin and `dev/`: 0 errors; `node --check` on both scripts; every PHP file has its ABSPATH (or WP_UNINSTALL_PLUGIN) guard.
+- 1.0.0 `dist/clidante-placement-1.0.0.zip` built as in `docs/installazione.md` (`zip -r -X … -x '*.DS_Store'`): 30 files, one top folder `clidante-placement`, no `_privato` entry, no real question. `dist/` is not versioned.
+- 1.0.0 site copy restored: `clidante-placement` uninstalled (`--skip-delete`), then the database imported from `_local-import/backup-prima-placement-20261220-2203.sql` (taken before the first write). Result: `clidante-surveys` active with its 2 surveys, role and caps; `clidante-placement` inactive, no clpt table, option, role or user; the questionnaire page answers 200. What stays changed in the copy: the symlink `wp-content/plugins/clidante-placement` (inactive plugin) and `debug.log` content; the two test users `clpt-correttore-test` and `clpt-ridotto-test` no longer exist in the database but their lines are still in `_local-import/CREDENZIALI-TEST.txt`. The first page load after the import took about 80 s, then normal.

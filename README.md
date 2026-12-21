@@ -61,7 +61,7 @@ Versione 0.9.4, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito 
 
 # Test di livello (`clidante-placement`)
 
-Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 0.6.0, in sviluppo: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`.
+Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 1.0.0: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`, l'installazione in `docs/installazione-test-di-livello.md`.
 
 - **Tipo di contenuto «Test di livello»** (`clpt_test`), privato e fuori dalle API REST, con permessi propri.
 - **Tabelle** `clpt_attempts` (un candidato che invia) e `clpt_answers` (le sue risposte). Nessun IP, nessun user agent.
