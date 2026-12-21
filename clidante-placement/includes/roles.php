@@ -117,3 +117,54 @@ add_action(
 	10,
 	2
 );
+
+/**
+ * «Anche correttore test di livello»: a box in the profile of another user, for whoever can
+ * change roles. It adds the grader role on top of the main role (e.g. «Insegnante questionari»),
+ * so one person can work on both plugins without a role plugin or wp-cli.
+ *
+ * @param WP_User $user User being edited.
+ */
+function clpt_extra_role_field( $user ) {
+	if ( ! current_user_can( 'promote_user', $user->ID ) || in_array( 'administrator', (array) $user->roles, true ) || ! get_role( 'clpt_grader' ) ) {
+		return;
+	}
+	$roles = (array) $user->roles;
+	// The main role is the first one: when it is already the grader role the box is not needed.
+	if ( $roles && 'clpt_grader' === reset( $roles ) ) {
+		return;
+	}
+	wp_nonce_field( 'clpt_extra_role_' . $user->ID, 'clpt_extra_role_nonce' );
+	echo '<h2>' . esc_html__( 'Test di livello', 'clidante-placement' ) . '</h2><table class="form-table" role="presentation"><tr><th scope="row">' . esc_html__( 'Ruolo aggiuntivo', 'clidante-placement' ) . '</th><td>';
+	echo '<label><input type="checkbox" name="clpt_extra_grader" value="1"' . checked( in_array( 'clpt_grader', $roles, true ), true, false ) . '> ' . esc_html__( 'Anche correttore test di livello', 'clidante-placement' ) . '</label>';
+	echo '<p class="description">' . esc_html__( 'Si aggiunge al ruolo scelto sopra: per esempio un insegnante dei questionari che corregge anche i test di livello. Per un correttore che fa solo questo, scegli invece «Correttore test di livello» come ruolo.', 'clidante-placement' ) . '</p></td></tr></table>';
+}
+add_action( 'edit_user_profile', 'clpt_extra_role_field' );
+
+/**
+ * Saves the box. Runs on profile_update, after WordPress has set the main role (which removes
+ * every other role), so the extra role is added back here when the box is ticked.
+ *
+ * @param int $user_id User.
+ */
+function clpt_extra_role_save( $user_id ) {
+	if ( ! isset( $_POST['clpt_extra_role_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['clpt_extra_role_nonce'] ) ), 'clpt_extra_role_' . $user_id ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'promote_user', $user_id ) || ! get_role( 'clpt_grader' ) ) {
+		return;
+	}
+	$user  = get_userdata( $user_id );
+	$roles = $user ? (array) $user->roles : array();
+	if ( ! $user || in_array( 'administrator', $roles, true ) || ( $roles && 'clpt_grader' === reset( $roles ) ) ) {
+		return;
+	}
+	$want = ! empty( $_POST['clpt_extra_grader'] );
+	$has  = in_array( 'clpt_grader', $roles, true );
+	if ( $want && ! $has ) {
+		$user->add_role( 'clpt_grader' );
+	} elseif ( ! $want && $has ) {
+		$user->remove_role( 'clpt_grader' );
+	}
+}
+add_action( 'profile_update', 'clpt_extra_role_save' );

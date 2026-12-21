@@ -25,7 +25,7 @@ All'attivazione il plugin crea le tabelle `clpt_attempts` e `clpt_answers` (con 
 
 ## Configurazione
 
-1. **Account dei correttori**: Utenti → Aggiungi nuovo, ruolo «Correttore test di livello». Possono gestire i test, correggere e vedere le statistiche; eliminare candidati resta all'amministratore.
+1. **Account dei correttori**: Utenti → Aggiungi nuovo, ruolo «Correttore test di livello». Possono gestire i test, correggere e vedere le statistiche; eliminare candidati resta all'amministratore. Se la stessa persona gestisce anche i questionari, scegli come ruolo «Insegnante questionari» e nel suo profilo, sezione «Test di livello», spunta «Anche correttore test di livello»: avrà entrambi i menu.
 2. **Domande**: le domande della scuola non sono nel pacchetto. In **Test di livello → Tutti i test** usa il modulo di importazione («Importa») con il file JSON preparato in locale (contiene le soluzioni: non va pubblicato né mandato per email). Il test importato è in bozza: controllalo e pubblicalo. Per provare senza domande vere c'è «Crea il test di esempio».
 3. **Impostazioni del test** (nella pagina del test): lingue dell'interfaccia, testo introduttivo, **informativa** e link alla privacy policy, messaggio finale, soglie del livello stimato, livelli assegnabili, **mesi di conservazione** (di serie 12; 0 = mai). Se cambi il testo dell'informativa la versione sale da sola; ogni candidato resta legato alla versione che ha accettato.
 4. **Link per i candidati**: nel riquadro «Link per i candidati» del test (`https://sito/t/codice/`), con il codice QR. La pagina non usa header e footer del tema e non è indicizzata. Se il link desse «pagina non trovata», apri Impostazioni → Permalink e premi Salva.

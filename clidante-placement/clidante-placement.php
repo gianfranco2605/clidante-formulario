@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Clidante Test di livello
  * Description: Test di livello di italiano per i nuovi studenti: pagina per il candidato, correzione automatica e a mano, livello, statistiche ed export.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: ElPuas Digital Crafts
  * Author URI: https://elpuasdigitalcrafts.com/
  * Requires PHP: 8.0
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CLPT_VERSION', '1.0.0' );
+define( 'CLPT_VERSION', '1.0.1' );
 // Database schema and roles version: changes only when tables or capabilities change.
 define( 'CLPT_DB_VERSION', '1.0.0' );
 define( 'CLPT_FILE', __FILE__ );
