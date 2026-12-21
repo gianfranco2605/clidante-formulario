@@ -1,3 +1,10 @@
+# Clidante Surveys e Test di livello
+
+Due plugin WordPress sviluppati per una scuola di lingua italiana, nello stesso repository e indipendenti tra loro:
+
+- **`clidante-surveys/`** (Clidante Surveys): questionari di qualità percepita, anonimi. Descritto qui sotto.
+- **`clidante-placement/`** (Clidante Test di livello): test di livello di italiano per i nuovi studenti. Tratta dati personali dei candidati, separati dal questionario anonimo (tabelle, ruolo, permessi e disinstallazione propri). Descritto in fondo, in «Test di livello».
+
 # Clidante Surveys
 
 Plugin WordPress per questionari di qualità percepita, sviluppato per una scuola di lingua italiana.
@@ -51,3 +58,26 @@ Ambiente di test locale con WordPress Playground: vedi `dev/README.md`.
 
 ## Stato
 Versione 0.9.4, in sviluppo. Provato con LiteSpeed Cache (impostazioni del sito vero; l'ottimizzazione non gira sul server di prova), Complianz e Solid Security attivi. Da fare: revisione dei testi FR/DE e prova sul sito vero da una finestra in incognito.
+
+# Test di livello (`clidante-placement`)
+
+Plugin a sé, prefisso `clpt_`, text domain `clidante-placement`. Versione 1.0.1: lo stato dei lavori è in `docs/PLACEMENT-STATE.md`, l'installazione in `docs/installazione-test-di-livello.md`.
+
+- **Tipo di contenuto «Test di livello»** (`clpt_test`), privato e fuori dalle API REST, con permessi propri.
+- **Tabelle** `clpt_attempts` (un candidato che invia) e `clpt_answers` (le sue risposte). Nessun IP, nessun user agent.
+- **Ruolo «Correttore test di livello»** (`clpt_grader`): gestisce i test, vede le statistiche, vede e corregge i candidati; l'eliminazione dei candidati resta all'amministratore. Il ruolo «Insegnante questionari» non riceve nessun permesso del test; per chi fa tutte e due le cose, nel profilo dell'utente l'amministratore spunta «Anche correttore test di livello», che aggiunge il ruolo del test a quello principale.
+- **Disinstallazione**: elimina solo test, tabelle, ruolo, permessi e opzioni `clpt_`; per conservarli, `define( 'CLPT_KEEP_DATA', true );` in `wp-config.php`. Il questionario non viene toccato.
+- **Costruttore del test**: domande a scelta singola (con la risposta giusta), a risposta breve (con le risposte accettate e, se serve, «accetta anche senza accento») e a risposta lunga (corrette a mano); punti a mezzi punti, parte della pagina e fascia (A1…C2) per ogni domanda; riordina, duplica, elimina.
+- **Impostazioni per test**: lingue dell'interfaccia (IT/EN), testo introduttivo, informativa con versione e link alla privacy policy, messaggio finale, cosa vede il candidato alla fine (di serie solo «grazie»), soglie del livello stimato, livelli assegnabili, mesi di conservazione.
+- **Importa ed esporta in JSON** (il file contiene le soluzioni: non va pubblicato); test di esempio con 5 domande inventate in `clidante-placement/examples/`.
+- **Pagina del candidato** `/t/<codice>/` (link nella pagina del test, con «Apri come prova»): pagina pulita senza tema, non indicizzata e non messa in cache; prima i dati (nome, email, studi precedenti, presa visione dell'informativa), poi le parti del test una alla volta con barra di avanzamento; IT/EN; le risposte (mai i dati) restano nel browser se la pagina si ricarica; invio con doppio clic di conferma. La pagina non contiene soluzioni né punti.
+- **Correzione sul server**: scelte per indice; risposte brevi senza differenza di maiuscole, spazi, apostrofi tipografici, é/è e punteggiatura finale, accenti ignorati solo dove la domanda lo permette; risposte lunghe «da correggere». Livello stimato dalle soglie; quello assegnato lo decide sempre una persona.
+- **Antispam**: campo trappola, limite di 30 invii l'ora per browser (solo un'impronta cifrata, mai l'IP; filtro `clpt_rate_limit`), Cloudflare Turnstile con le chiavi di Contact Form 7 o con chiavi proprie in «Impostazioni». Punteggio o livello a fine test si mostrano solo con Turnstile attivo.
+- **Modalità prova** (`?prova=1`, solo per chi gestisce i test): l'invio è segnato come prova e resta fuori da statistiche ed export.
+- **Candidati**: elenco con filtri (test, stato, livello stimato e assegnato, date, candidati veri o prove, ricerca per nome o email), segnalazione delle email doppie e delle risposte da correggere; scheda del candidato con dati, punti, profilo per fascia, risposte con soluzione, correzione a mezzi punti delle risposte lunghe e modifica dei punti di qualsiasi domanda (con ritorno alla correzione automatica), livello assegnato, nota interna, chi ha corretto e quando, stampa. Eliminare candidati veri richiede il permesso `clpt_delete_candidates` (di serie solo l'amministratore); le prove le elimina anche chi gestisce i test.
+- **Statistiche** (solo candidati veri, nessun nome): media, mediana, intervallo, percentili, distribuzione dei punteggi, livelli stimati e assegnati, punti per fascia, fin dove arrivano i candidati, domande con più errori, giuste e scelte per ogni domanda. «Accetta questa variante» sulle risposte brevi e «Ricorreggi tutti» ricorreggono i candidati senza toccare le correzioni a mano né il livello assegnato.
+- **Esportazioni CSV** per Excel (UTF-8, «;», protette dalle formule): statistiche per domanda e candidati con le risposte.
+- **Codice QR** del link, disegnato dal plugin (il link non passa da servizi esterni), scaricabile in SVG.
+- **Privacy**: cancellazione automatica dei candidati dopo i mesi di conservazione del test (una volta al giorno; 0 = mai); esportazione e cancellazione dei dati di un candidato da Strumenti → Esporta / Cancella i dati personali; testo suggerito per la privacy policy; versione dell'informativa che sale da sola quando cambia il testo, con lo storico dei testi e il testo accettato nella scheda del candidato.
+- **Guide**: `docs/guida-correttori.md` per lo staff, `docs/installazione-test-di-livello.md` per installare lo zip.
+- **Domande vere**: non sono nel repository. Il file JSON con le domande della scuola si prepara in locale e si importa dalla bacheca.

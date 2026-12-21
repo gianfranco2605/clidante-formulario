@@ -1,0 +1,91 @@
+/* Candidate page of the placement test. Colours from the questionnaire: change --clpt-accent to adapt. */
+.clpt {
+	--clpt-accent: #e40613;
+	--clpt-ink: #18181b;
+	--clpt-muted: #5f6670;
+	--clpt-border: #8a919e;
+	--clpt-line: #e6e7ea;
+	--clpt-error: #b3261e;
+	--clpt-error-bg: #fdf0ef;
+	--clpt-bg: #fff;
+	box-sizing: border-box;
+	max-width: 760px;
+	margin: 0 auto;
+	padding: 8px 16px 40px;
+	color: var(--clpt-ink);
+	font-size: 17px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+.clpt *, .clpt *::before, .clpt *::after { box-sizing: border-box; }
+.clpt [hidden] { display: none !important; }
+.clpt .clpt-t { display: none; }
+.clpt[data-lang="it"] .clpt-t[data-l="it"], .clpt[data-lang="en"] .clpt-t[data-l="en"] { display: inline; }
+
+.clpt-langs { display: flex; gap: 8px; justify-content: flex-end; margin: 0 0 12px; }
+.clpt button.clpt-lang { font: inherit; font-size: 14px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--clpt-border); background: #fff; color: var(--clpt-ink); cursor: pointer; }
+.clpt button.clpt-lang.is-active { background: var(--clpt-ink); border-color: var(--clpt-ink); color: #fff; }
+.clpt button:focus-visible, .clpt input:focus-visible, .clpt textarea:focus-visible { outline: 2px solid var(--clpt-accent); outline-offset: 2px; }
+
+.clpt h1.clpt-title { font-size: clamp(24px, 5vw, 32px); line-height: 1.2; margin: 0 0 10px; letter-spacing: -.015em; text-wrap: balance; }
+.clpt .clpt-intro { color: var(--clpt-muted); margin: 0 0 24px; }
+.clpt .clpt-restored { background: #eef6ee; border-left: 3px solid #2e7d32; padding: 8px 12px; margin: 0 0 16px; font-size: 15px; }
+.clpt .clpt-testbar { background: #fff4d6; border: 1px solid #e0b100; padding: 8px 12px; font-size: 14px; margin: 0 0 12px; }
+
+.clpt .clpt-progress { margin: 0 0 18px; }
+.clpt .clpt-progress-bar { display: flex; gap: 4px; }
+.clpt .clpt-progress-bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--clpt-line); }
+.clpt .clpt-progress-bar i.is-done { background: var(--clpt-accent); }
+
+.clpt .clpt-step:focus { outline: none; }
+.clpt h2.clpt-part-title { font-size: 20px; margin: 0 0 14px; }
+.clpt .clpt-field { margin: 0 0 16px; }
+.clpt .clpt-field label { display: block; font-weight: 600; margin: 0 0 4px; }
+.clpt .clpt-req { color: var(--clpt-accent); }
+.clpt input[type="text"], .clpt input[type="email"], .clpt textarea {
+	display: block; width: 100%; max-width: 100%; font: inherit; font-size: 17px; color: var(--clpt-ink);
+	background: #fff; border: 1px solid var(--clpt-border); border-radius: 6px; padding: 9px 11px; margin: 0; box-shadow: none;
+}
+.clpt textarea { resize: vertical; min-height: 84px; }
+.clpt .has-error input, .clpt .has-error textarea { border-color: var(--clpt-error); background: var(--clpt-error-bg); }
+.clpt .clpt-consent.has-error { color: var(--clpt-error); }
+.clpt .clpt-notice { font-size: 15px; color: var(--clpt-muted); border-top: 1px solid var(--clpt-line); padding-top: 12px; }
+.clpt .clpt-notice a { color: var(--clpt-ink); }
+.clpt .clpt-consent label { display: flex; gap: 10px; align-items: flex-start; color: var(--clpt-ink); font-weight: 600; cursor: pointer; }
+.clpt .clpt-consent input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+
+.clpt fieldset.clpt-q { border: 0; border-top: 1px solid var(--clpt-line); margin: 0; padding: 16px 0 18px; min-width: 0; }
+.clpt fieldset.clpt-q legend { display: flex; gap: 10px; padding: 0; margin: 0 0 10px; font-weight: 500; width: 100%; float: left; }
+.clpt fieldset.clpt-q legend + * { clear: both; }
+.clpt .clpt-num { flex: none; min-width: 28px; font-weight: 700; color: var(--clpt-accent); }
+.clpt .clpt-qtext { min-width: 0; }
+.clpt .clpt-choices { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 38px; }
+.clpt .clpt-choices label { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--clpt-border); border-radius: 999px; padding: 6px 14px; cursor: pointer; max-width: 100%; }
+.clpt .clpt-choices label:has(input:checked) { border-color: var(--clpt-accent); background: #fdecec; }
+.clpt .clpt-choices input { margin: 0; accent-color: var(--clpt-accent); }
+.clpt fieldset.clpt-q > input, .clpt fieldset.clpt-q > textarea { margin-left: 38px; width: calc(100% - 38px); }
+
+.clpt .clpt-msg { margin: 16px 0 0; padding: 10px 12px; border-left: 3px solid var(--clpt-accent); background: #fff7f7; font-size: 15px; }
+.clpt .clpt-nav { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding: 12px 0; margin-top: 12px; background: var(--clpt-bg); border-top: 1px solid var(--clpt-line); }
+.clpt .clpt-nav button { font: inherit; font-size: 16px; font-weight: 600; padding: 10px 20px; border-radius: 999px; cursor: pointer; border: 1px solid var(--clpt-ink); background: #fff; color: var(--clpt-ink); }
+.clpt .clpt-nav .clpt-next { background: var(--clpt-ink); color: #fff; }
+.clpt .clpt-nav .clpt-finish { border-color: var(--clpt-accent); color: var(--clpt-accent); }
+.clpt .clpt-nav .clpt-finish.is-confirm { background: var(--clpt-accent); color: #fff; }
+.clpt .clpt-nav .clpt-prev { margin-right: auto; }
+.clpt .clpt-nav button:disabled { opacity: .5; cursor: wait; }
+.clpt .clpt-done { font-size: 20px; padding: 24px 0; }
+.clpt .clpt-none { padding: 40px 0; text-align: center; }
+.clpt-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+@media (max-width: 480px) {
+	.clpt { padding: 4px 12px 24px; font-size: 16px; }
+	.clpt .clpt-choices, .clpt fieldset.clpt-q > input, .clpt fieldset.clpt-q > textarea { padding-left: 0; margin-left: 0; width: 100%; }
+	.clpt .clpt-choices { padding-left: 0; }
+	.clpt .clpt-nav button { padding: 10px 14px; font-size: 15px; }
+}
+
+body.clpt-standalone { margin: 0; background: #fff; font-family: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.clpt-brand { text-align: center; padding: 22px 16px 6px; }
+.clpt-brand img { display: inline-block; max-height: 60px; width: auto; height: auto; max-width: 70%; }
+.clpt-brand .clpt-brand-name { font-size: 20px; font-weight: 600; color: #18181b; }
+.clpt-page { display: block; }

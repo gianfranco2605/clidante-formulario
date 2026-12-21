@@ -1,0 +1,73 @@
+{
+    "format": "clidante-placement",
+    "version": 1,
+    "title": "Test di esempio (finto)",
+    "settings": {
+        "intro": {
+            "it": "Test di esempio con 5 domande inventate, solo per provare il plugin.",
+            "en": "Example test with 5 made-up questions, only to try the plugin."
+        }
+    },
+    "questions": [
+        {
+            "key": "e1",
+            "type": "choice",
+            "text": "Noi ______ al cinema ogni sabato.",
+            "options": ["andiamo", "andate", "vanno", "vado"],
+            "correct": 0,
+            "accepted": [],
+            "points": 1,
+            "part": 1,
+            "band": "A1",
+            "no_accent": false
+        },
+        {
+            "key": "e2",
+            "type": "choice",
+            "text": "Ieri sera ______ una pizza con gli amici.",
+            "options": ["mangio", "ho mangiato", "mangerò", "mangiare"],
+            "correct": 1,
+            "accepted": [],
+            "points": 1,
+            "part": 1,
+            "band": "A2",
+            "no_accent": false
+        },
+        {
+            "key": "e3",
+            "type": "short",
+            "text": "Completa con il futuro: L'estate prossima noi ______ (VIAGGIARE) in treno.",
+            "options": [],
+            "correct": null,
+            "accepted": ["viaggeremo"],
+            "points": 1,
+            "part": 2,
+            "band": "B1",
+            "no_accent": false
+        },
+        {
+            "key": "e4",
+            "type": "short",
+            "text": "Completa con il futuro: Domani Luca ______ (FINIRE) il lavoro alle sei.",
+            "options": [],
+            "correct": null,
+            "accepted": ["finirà"],
+            "points": 1,
+            "part": 2,
+            "band": "B2",
+            "no_accent": true
+        },
+        {
+            "key": "e5",
+            "type": "long",
+            "text": "Riscrivi la frase al discorso indiretto: Anna dice: «Ho perso le chiavi». → «Anna dice che ...»",
+            "options": [],
+            "correct": null,
+            "accepted": [],
+            "points": 2,
+            "part": 3,
+            "band": "C1",
+            "no_accent": false
+        }
+    ]
+}

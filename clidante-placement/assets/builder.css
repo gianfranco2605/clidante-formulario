@@ -1,0 +1,21 @@
+/* Test builder (dashboard). */
+#clpt-builder .clpt-total { font-weight: 600; }
+#clpt-builder .clpt-part { margin: 1.5em 0 .5em; padding-bottom: .3em; border-bottom: 1px solid #c3c4c7; }
+.clpt-q { border: 1px solid #dcdcde; background: #fff; margin: 0 0 6px; }
+.clpt-q.is-incomplete { border-left: 4px solid #dba617; }
+.clpt-q > summary { cursor: pointer; padding: 8px 10px; display: flex; gap: 10px; align-items: baseline; list-style: none; }
+.clpt-q > summary::-webkit-details-marker { display: none; }
+.clpt-q-num { font-weight: 600; min-width: 2em; text-align: right; }
+.clpt-q-type { color: #646970; font-size: 12px; white-space: nowrap; }
+.clpt-q-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clpt-q-meta { color: #646970; font-size: 12px; white-space: nowrap; }
+.clpt-q-body { padding: 4px 12px 10px 3.6em; border-top: 1px solid #f0f0f1; }
+.clpt-row label > span { display: block; font-weight: 600; margin-bottom: 2px; }
+.clpt-inline-fields { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.clpt-q-actions .button { margin-right: 4px; }
+.clpt-add .button { margin: 4px 4px 0 0; }
+.clpt-settings .clpt-inline { margin-right: 12px; }
+.clpt-mono { font-family: Consolas, Monaco, monospace; width: 8em; }
+.clpt-types { margin: 0 0 0 1.2em; list-style: disc; }
+.clpt-list-tools form { margin: 0; }
+.clpt-qr svg { display: block; max-width: 100%; height: auto; border: 1px solid #dcdcde; }
